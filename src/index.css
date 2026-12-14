@@ -1,0 +1,269 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: light dark;
+}
+
+html {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+
+/* Font Size Accessibility Modes (applied on <html> so all rem units scale cleanly) */
+html.text-size-normal {
+  font-size: 16px;
+}
+
+html.text-size-large {
+  font-size: 18px;
+}
+
+html.text-size-xlarge {
+  font-size: 20px;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  -webkit-overflow-scrolling: touch;
+  background-color: #f8fafc;
+  background-image:
+    radial-gradient(at 10% 10%, rgba(224, 242, 254, 0.75) 0px, transparent 45%),
+    radial-gradient(at 90% 15%, rgba(241, 245, 249, 0.85) 0px, transparent 50%),
+    radial-gradient(at 50% 95%, rgba(207, 250, 254, 0.6) 0px, transparent 40%);
+  background-attachment: fixed;
+  color: #0f172a;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow-x: hidden;
+}
+
+/* Hide scrollbars for smooth touch carousels */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Dyslexia-Friendly Mode (locally bundled Noto Sans with full Greek glyph support) */
+body.font-dyslexic {
+  font-family: 'Noto Sans', sans-serif !important;
+  letter-spacing: 0.05em;
+  word-spacing: 0.14em;
+  line-height: 1.8;
+}
+
+/* 4 Non-Stigmatizing UDL Study Styles */
+body.style-clear:not(.dark):not(.high-contrast) {
+  background-color: #fffdf5;
+  background-image: none;
+}
+
+body.style-clear {
+  font-family: 'Noto Sans', sans-serif !important;
+  letter-spacing: 0.04em;
+  word-spacing: 0.12em;
+  line-height: 1.75;
+}
+
+body.style-calm:not(.dark):not(.high-contrast) {
+  background-color: #f1f5f9;
+  background-image: none;
+}
+
+body.style-calm * {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.05s !important;
+}
+
+body.style-simple {
+  line-height: 1.85;
+}
+
+/* Modern Teen Dark Mode in shades of Slate / Sky */
+body.dark,
+html.dark {
+  background-color: #0b0f19 !important;
+  background-image: none !important;
+  color: #f1f5f9 !important;
+  color-scheme: dark;
+}
+
+body.dark .bg-white {
+  background-color: #111827 !important;
+  border-color: #1f2937 !important;
+}
+
+body.dark .bg-slate-50,
+body.dark [class*="bg-slate-50/"]:not([class*="hover:bg-slate-50"]) {
+  background-color: #0f172a !important;
+}
+
+body.dark .bg-slate-100,
+body.dark [class*="bg-slate-100/"]:not([class*="hover:bg-slate-100"]) {
+  background-color: #1e293b !important;
+  border-color: #334155 !important;
+}
+
+body.dark .text-slate-900,
+body.dark .text-slate-800 {
+  color: #f8fafc !important;
+}
+
+body.dark .text-slate-700 {
+  color: #e2e8f0 !important;
+}
+
+body.dark .text-slate-600,
+body.dark .text-slate-500 {
+  color: #94a3b8 !important;
+}
+
+body.dark .border-slate-200,
+body.dark .border-slate-100 {
+  border-color: #1e293b !important;
+}
+
+body.dark footer {
+  background-color: #0b0f19 !important;
+  border-color: #1e293b !important;
+}
+
+/* 3D Glossy Card & Tactile Button System */
+.bento-card {
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 10px 24px -8px rgba(15, 43, 92, 0.14),
+    0 4px 10px -4px rgba(2, 132, 199, 0.1);
+}
+
+.bento-card:hover {
+  transform: translateY(-5px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 18px 36px -10px rgba(2, 132, 199, 0.25),
+    0 6px 14px -4px rgba(15, 43, 92, 0.14);
+}
+
+body.dark .bento-card {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4),
+    0 14px 30px -10px rgba(0, 0, 0, 0.65);
+}
+
+body.dark .bento-card:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(125, 211, 252, 0.25),
+    0 20px 40px -10px rgba(14, 165, 233, 0.28),
+    0 10px 20px -6px rgba(0, 0, 0, 0.7);
+}
+
+/* 3D Glossy Header & Tactile Buttons */
+header {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.25),
+    0 10px 28px -8px rgba(7, 25, 47, 0.5) !important;
+}
+
+button:not(:disabled) {
+  transition: transform 0.14s ease, box-shadow 0.18s ease, filter 0.18s ease, background-color 0.18s ease;
+}
+
+button:not(:disabled):active {
+  transform: translateY(1px) scale(0.99);
+}
+
+/* Glossy highlight on gradient action buttons & banners */
+[class*="bg-gradient-to-r"]:not(body):not(header):not(.h-1\.5),
+[class*="bg-gradient-to-br"]:not(body) {
+  position: relative;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.22),
+    0 8px 18px -6px rgba(2, 132, 199, 0.38);
+}
+
+[class*="bg-gradient-to-r"]:not(body):not(header):not(.h-1\.5):hover,
+[class*="bg-gradient-to-br"]:not(body):hover {
+  filter: brightness(1.06);
+}
+
+/* High Contrast Mode */
+body.high-contrast {
+  background-color: #000000 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+}
+
+body.high-contrast .bg-white {
+  background-color: #121212 !important;
+  border-color: #ffffff !important;
+}
+
+body.high-contrast .text-slate-600,
+body.high-contrast .text-slate-500 {
+  color: #e2e8f0 !important;
+}
+
+body.high-contrast .border-slate-200 {
+  border-color: #475569 !important;
+}
+
+body.high-contrast :is([class*="bg-slate-50"], [class*="bg-slate-100"], [class*="bg-sky-50"], [class*="bg-sky-100"]) {
+  background-color: #121212 !important;
+  color: #ffffff !important;
+  border-color: #ffffff !important;
+}
+
+body.high-contrast :is([class*="text-slate-"], [class*="text-sky-"]):not([class*="text-white"]) {
+  color: #f1f5f9 !important;
+}
+
+body.high-contrast :focus-visible {
+  outline: 3px solid #38bdf8 !important;
+  outline-offset: 2px;
+}
+
+/* Clean Print Styles for Certificates & Teacher Questions */
+@media print {
+  .no-print,
+  header,
+  nav,
+  footer {
+    display: none !important;
+  }
+
+  body,
+  html {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .print-only-area {
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+}

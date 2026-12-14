@@ -1,0 +1,337 @@
+import { ArrowRight, Award, CheckCircle2, Compass, FileCheck2, HelpCircle, Link2, Monitor, QrCode, Repeat, RotateCcw, ShieldAlert, Sparkles } from 'lucide-react';
+import type { AppLanguage, StudentProgress } from '../types';
+import { CIVIC_MODULES } from '../data/modules';
+import { CIVIC_AXES } from '../data/civicAxesData';
+import { CIVIC_BADGES, calculateLevel, getUnlockedBadges } from '../services/gamificationService';
+import { getUIStrings, normalizeLang } from '../services/i18n';
+
+interface LearningPathViewProps {
+  progress: StudentProgress;
+  dueSecondLookCount?: number;
+  language?: AppLanguage;
+  onSelectModule: (moduleId: string) => void;
+  onOpenCrisisSim?: () => void;
+  onOpenSecondLook?: () => void;
+  onOpenHomeworkPass: () => void;
+  onOpenTeacherQuestions: () => void;
+  onOpenCertificate: () => void;
+  onOpenProjector?: () => void;
+  onOpenScanner?: () => void;
+  onOpenSmartLink?: () => void;
+  onOpenStandards?: () => void;
+  onResetProgress: () => void;
+}
+
+export function LearningPathView({
+  progress,
+  dueSecondLookCount = 0,
+  language,
+  onSelectModule,
+  onOpenCrisisSim,
+  onOpenSecondLook,
+  onOpenHomeworkPass,
+  onOpenTeacherQuestions,
+  onOpenCertificate,
+  onOpenProjector,
+  onOpenScanner,
+  onOpenSmartLink,
+  onOpenStandards,
+  onResetProgress,
+}: LearningPathViewProps) {
+  const ui = getUIStrings(normalizeLang(language)).learningPath;
+  const level = calculateLevel(progress.xp);
+  const unlockedBadges = getUnlockedBadges(progress);
+  const unlockedIds = new Set(unlockedBadges.map((b) => b.id));
+  const completedCount = progress.completedModules.length;
+  const percent = Math.round((completedCount / CIVIC_MODULES.length) * 100);
+
+  const nextModule =
+    CIVIC_MODULES.find((m) => !progress.completedModules.includes(m.id)) ?? CIVIC_MODULES[0];
+
+  const handleReset = () => {
+    if (window.confirm(ui.resetConfirm)) {
+      onResetProgress();
+    }
+  };
+
+  return (
+    <section className="space-y-6">
+      {/* Level & XP Banner */}
+      <div className="rounded-3xl border border-sky-400/20 bg-gradient-to-r from-[#0284c7] via-[#0c3559] to-[#07192f] p-6 text-white shadow-lg">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15">
+              <Compass className="h-7 w-7 text-sky-300" />
+            </div>
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-sky-200">
+                {ui.levelPrefix(level.level, level.title)}
+              </span>
+              <h1 className="text-xl font-extrabold sm:text-2xl">
+                {ui.heading}
+              </h1>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-4">
+            <div className="text-right">
+              <div className="text-2xl font-black text-amber-300">{progress.xp} XP</div>
+              <div className="text-xs text-sky-100">
+                {ui.unitsFraction(completedCount, CIVIC_MODULES.length, percent)}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-white/15">
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-sky-300 to-emerald-400 transition-all duration-500"
+            style={{ width: `${percent}%` }}
+          />
+        </div>
+      </div>
+
+      {/* Classroom Tools Quick Actions */}
+      <div className="grid gap-3 sm:grid-cols-3">
+        <button
+          type="button"
+          onClick={onOpenHomeworkPass}
+          className="bento-card flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm"
+        >
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-[#0f2b5c] dark:bg-sky-900/50 dark:text-sky-300">
+            <QrCode className="h-5 w-5" />
+          </div>
+          <div>
+            <div className="text-sm font-extrabold text-slate-900">{ui.qrPassTitle}</div>
+            <div className="text-xs text-slate-500">{ui.qrPassDesc}</div>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenTeacherQuestions}
+          className="bento-card flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm"
+        >
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300">
+            <HelpCircle className="h-5 w-5" />
+          </div>
+          <div>
+            <div className="text-sm font-extrabold text-slate-900">
+              {ui.questionsTitle(progress.teacherQuestions.length)}
+            </div>
+            <div className="text-xs text-slate-500">{ui.questionsDesc}</div>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenCertificate}
+          className="bento-card flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm"
+        >
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300">
+            <Award className="h-5 w-5" />
+          </div>
+          <div>
+            <div className="text-sm font-extrabold text-slate-900">{ui.certificateTitle}</div>
+            <div className="text-xs text-slate-500">
+              {completedCount >= CIVIC_MODULES.length
+                ? ui.certificateReady
+                : ui.certificateLocked(completedCount, CIVIC_MODULES.length)}
+            </div>
+          </div>
+        </button>
+      </div>
+
+      {/* SocioSkool 2.0 Quick Cards: SecondLook, Crisis Scenarios & Teacher Tools */}
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {onOpenSecondLook && (
+          <button
+            type="button"
+            onClick={onOpenSecondLook}
+            className="bento-card flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm"
+          >
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300">
+              <Repeat className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="text-sm font-extrabold text-slate-900">
+                {ui.secondLookTitle(dueSecondLookCount)}
+              </div>
+              <div className="text-xs text-slate-500">{ui.secondLookDesc}</div>
+            </div>
+          </button>
+        )}
+
+        {onOpenCrisisSim && (
+          <button
+            type="button"
+            onClick={onOpenCrisisSim}
+            className="bento-card flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm"
+          >
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-sky-700 dark:bg-sky-900/50 dark:text-sky-300">
+              <ShieldAlert className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="text-sm font-extrabold text-slate-900">
+                {ui.crisisTitle(progress.completedScenarios?.length ?? 0)}
+              </div>
+              <div className="text-xs text-slate-500">{ui.crisisDesc}</div>
+            </div>
+          </button>
+        )}
+
+        {(onOpenProjector || onOpenScanner || onOpenSmartLink || onOpenStandards) && (
+          <div className="flex flex-col justify-center gap-2 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm">
+            <div className="text-xs font-black uppercase tracking-wider text-slate-500">
+              {ui.teacherToolsTitle}
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {onOpenProjector && (
+                <button
+                  type="button"
+                  onClick={onOpenProjector}
+                  className="inline-flex items-center gap-1 rounded-lg bg-sky-50 px-2.5 py-1.5 text-[11px] font-bold text-[#0f2b5c] hover:bg-sky-100 dark:bg-sky-950/60 dark:text-sky-300"
+                >
+                  <Monitor className="h-3.5 w-3.5" /> {ui.projectorShort}
+                </button>
+              )}
+              {onOpenScanner && (
+                <button
+                  type="button"
+                  onClick={onOpenScanner}
+                  className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-[11px] font-bold text-emerald-800 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300"
+                >
+                  <QrCode className="h-3.5 w-3.5" /> {ui.scannerShort}
+                </button>
+              )}
+              {onOpenSmartLink && (
+                <button
+                  type="button"
+                  onClick={onOpenSmartLink}
+                  className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-2.5 py-1.5 text-[11px] font-bold text-indigo-800 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300"
+                >
+                  <Link2 className="h-3.5 w-3.5" /> {ui.smartLinkShort}
+                </button>
+              )}
+              {onOpenStandards && (
+                <button
+                  type="button"
+                  onClick={onOpenStandards}
+                  className="inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2.5 py-1.5 text-[11px] font-bold text-amber-800 hover:bg-amber-100 dark:bg-amber-950/60 dark:text-amber-300"
+                >
+                  <FileCheck2 className="h-3.5 w-3.5" /> {ui.standardsShort}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Smart Next Recommendation */}
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-sky-200 bg-sky-50/70 p-5 dark:border-sky-800 dark:bg-sky-950/40">
+        <div>
+          <span className="inline-flex items-center gap-1 text-xs font-extrabold uppercase tracking-wider text-sky-700 dark:text-sky-300">
+            <Sparkles className="h-3.5 w-3.5" />
+            <span>{ui.nextRecommended}</span>
+          </span>
+          <h2 className="mt-1 text-base font-extrabold text-slate-900">
+            {ui.unitPrefix(nextModule.unitNumber, nextModule.title)}
+          </h2>
+          <p className="text-xs text-slate-600">{nextModule.subtitle}</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => onSelectModule(nextModule.id)}
+          className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#0284c7] via-[#0c4a6e] to-[#081c34] px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:brightness-110"
+        >
+          <span>{ui.continueBtn}</span>
+          <ArrowRight className="h-4 w-4" />
+        </button>
+      </div>
+
+      {/* Badges */}
+      <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 className="text-base font-extrabold text-slate-900">
+          {ui.badgesTitle(unlockedBadges.length, CIVIC_BADGES.length)}
+        </h2>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {CIVIC_BADGES.map((badge) => {
+            const unlocked = unlockedIds.has(badge.id);
+            return (
+              <div
+                key={badge.id}
+                className={`flex items-center gap-3 rounded-2xl border p-3.5 transition ${
+                  unlocked
+                    ? 'border-sky-200 bg-sky-50/50 dark:border-sky-800 dark:bg-sky-950/40'
+                    : 'border-slate-200 bg-slate-50 opacity-55'
+                }`}
+              >
+                <div
+                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${badge.color} text-xl text-white`}
+                >
+                  {badge.icon}
+                </div>
+                <div>
+                  <div className="text-xs font-extrabold text-slate-900">{badge.name}</div>
+                  <div className="text-[11px] text-slate-600">{badge.description}</div>
+                  <div className="mt-0.5 text-[10px] font-bold text-sky-600">
+                    {unlocked ? ui.unlockedBadge : ui.requiredXp(badge.requiredXP)}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* 12-Module Roadmap */}
+      <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="flex items-center justify-between">
+          <h2 className="text-base font-extrabold text-slate-900">
+            {ui.roadmapTitle}
+          </h2>
+          <button
+            type="button"
+            onClick={handleReset}
+            className="flex items-center gap-1 rounded-xl border border-rose-200 px-3 py-1.5 text-xs font-bold text-rose-600 hover:bg-rose-50"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            <span>{ui.resetBtn}</span>
+          </button>
+        </div>
+        <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {CIVIC_MODULES.map((mod) => {
+            const done = progress.completedModules.includes(mod.id);
+            const axis = CIVIC_AXES.find((a) => a.id === mod.axisId)!;
+            const score = progress.quizScores[mod.id];
+            return (
+              <button
+                key={mod.id}
+                type="button"
+                onClick={() => onSelectModule(mod.id)}
+                className="flex w-full min-w-0 items-center justify-between gap-2 overflow-hidden rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-left transition hover:border-sky-300"
+              >
+                <div className="min-w-0">
+                  <div className="text-[11px] font-bold text-sky-600">
+                    {axis.icon} {ui.unitPrefix(mod.unitNumber, '')}
+                  </div>
+                  <div className="truncate text-xs font-extrabold text-slate-900">{mod.title}</div>
+                </div>
+                {done ? (
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-700">
+                    <CheckCircle2 className="h-3 w-3" />
+                    {score ?? 100}%
+                  </span>
+                ) : (
+                  <span className="shrink-0 text-[11px] font-semibold text-slate-400">
+                    {ui.stepOf5(progress.moduleStepProgress[mod.id] ?? 1)}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}

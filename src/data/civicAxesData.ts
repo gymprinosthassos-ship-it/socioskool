@@ -1,0 +1,48 @@
+import type { ThematicAxis } from '../types';
+
+export const CIVIC_AXES: ThematicAxis[] = [
+  {
+    id: 'AXIS-1',
+    number: 1,
+    title: 'Το Άτομο, η Κοινωνία & η Κοινωνικοποίηση',
+    shortTitle: 'Κοινωνία',
+    icon: '👥',
+    color: 'sky',
+    bgGradient: 'from-sky-500 to-blue-600',
+    description: 'Πώς εντασσόμαστε στην κοινωνία, οι ρόλοι, οι ομάδες, η οικογένεια, το σχολείο και η επίδραση των ΜΜΕ.',
+    moduleCount: 3,
+  },
+  {
+    id: 'AXIS-2',
+    number: 2,
+    title: 'Η Πολιτεία, το Σύνταγμα & η Διάκριση των Εξουσιών',
+    shortTitle: 'Πολιτεία & Σύνταγμα',
+    icon: '🏛️',
+    color: 'amber',
+    bgGradient: 'from-amber-500 to-orange-600',
+    description: 'Μορφές πολιτευμάτων, η Αβασίλευτη Προεδρευόμενη Κοινοβουλευτική Δημοκρατία και οι τρεις ανεξάρτητες εξουσίες.',
+    moduleCount: 3,
+  },
+  {
+    id: 'AXIS-3',
+    number: 3,
+    title: 'Ο Πολίτης, τα Δικαιώματα & η Ενεργός Συμμετοχή',
+    shortTitle: 'Δικαιώματα & Πολίτης',
+    icon: '⚖️',
+    color: 'emerald',
+    bgGradient: 'from-emerald-500 to-teal-600',
+    description: 'Ατομικά, κοινωνικά και πολιτικά δικαιώματα, υποχρεώσεις, εκλογές, εθελοντισμός και πολιτική ευθύνη.',
+    moduleCount: 3,
+  },
+  {
+    id: 'AXIS-4',
+    number: 4,
+    title: 'Η Ελλάδα, η Ευρωπαϊκή Ένωση & ο Κόσμος',
+    shortTitle: 'Ευρώπη & Κόσμος',
+    icon: '🌍',
+    color: 'indigo',
+    bgGradient: 'from-indigo-600 to-purple-600',
+    description: 'Οι ευρωπαϊκοί θεσμοί, η ευρωπαϊκή ιθαγένεια, ο ΟΗΕ, η παγκόσμια ειρήνη και η προστασία του πλανήτη.',
+    moduleCount: 3,
+  },
+];

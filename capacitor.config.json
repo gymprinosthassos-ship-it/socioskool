@@ -1,0 +1,8 @@
+{
+  "appId": "gr.socioskool.app",
+  "appName": "SocioSkool",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}
