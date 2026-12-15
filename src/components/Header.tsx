@@ -94,10 +94,10 @@ export function Header({
 
   return (
     <header className="sticky top-0 z-40 border-b border-sky-400/25 bg-gradient-to-r from-[#0284c7] via-[#0c3559] to-[#07192f] text-white shadow-md">
-      <div className="mx-auto max-w-6xl px-2.5 sm:px-4">
+      <div className="mx-auto max-w-6xl px-2 sm:px-4">
         {/* Row 1: App Logo + Title + By ANASKALLI on left | Utility controls on right */}
-        <div className="flex items-center justify-between gap-2 py-2.5 sm:py-3">
-          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        <div className="flex items-center justify-between gap-1.5 py-2 sm:gap-2 sm:py-3">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
             <button
               type="button"
               onClick={() => onNavigate('modules')}
@@ -108,7 +108,7 @@ export function Header({
               <img
                 src="/favicon.svg"
                 alt="SocioSkool Logo"
-                className="h-9 w-9 rounded-xl border border-white/40 bg-[#071224] object-contain shadow-md sm:h-12 sm:w-12 sm:rounded-2xl lg:h-14 lg:w-14"
+                className="h-8 w-8 rounded-xl border border-white/40 bg-[#071224] object-contain shadow-md sm:h-12 sm:w-12 sm:rounded-2xl lg:h-14 lg:w-14"
               />
             </button>
             <div className="shrink-0">
@@ -118,7 +118,7 @@ export function Header({
                 className="block text-left focus:outline-none"
               >
                 <div className="flex items-center gap-2">
-                  <span className="whitespace-nowrap text-base font-black leading-tight tracking-tight text-white sm:text-2xl lg:text-3xl">
+                  <span className="whitespace-nowrap text-[15px] font-black leading-tight tracking-tight text-white sm:text-2xl lg:text-3xl">
                     SocioSkool
                   </span>
                   <span className="hidden whitespace-nowrap rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-extrabold text-white backdrop-blur-sm 2xl:inline-block">
@@ -129,8 +129,8 @@ export function Header({
               <button
                 type="button"
                 onClick={() => setLogoModalOpen(true)}
-                title="By ANASKALLI — Προβολή λογότυπου"
-                aria-label="By ANASKALLI — Προβολή λογότυπου"
+                title={lang === 'en' ? 'By ANASKALLI — View creator logo' : 'By ANASKALLI — Προβολή λογότυπου'}
+                aria-label={lang === 'en' ? 'By ANASKALLI — View creator logo' : 'By ANASKALLI — Προβολή λογότυπου'}
                 className="mt-0.5 hidden items-center gap-1.5 rounded-lg text-left transition hover:opacity-85 focus:outline-none focus:ring-2 focus:ring-white/60 sm:flex"
               >
                 <img
@@ -146,33 +146,44 @@ export function Header({
           </div>
 
           {/* Right Controls: Study Guide + Lang + SecondLook + XP + Teacher Tools + Accessibility */}
-          <div className="relative flex shrink-0 items-center justify-end gap-1.5 text-slate-900 sm:gap-2">
+          <div className="relative flex shrink-0 items-center justify-end gap-1 text-slate-900 sm:gap-2">
             <button
               type="button"
               onClick={onOpenSolon}
-              className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-white/15 px-2 py-1.5 text-xs font-bold text-white backdrop-blur-sm transition hover:bg-white/25 sm:px-3 sm:py-2"
+              className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-xl bg-white/15 px-1.5 py-1.5 text-[11px] font-bold text-white backdrop-blur-sm transition hover:bg-white/25 sm:gap-1.5 sm:px-3 sm:py-2 sm:text-xs"
               title={ui.header.studyGuideTitle}
               aria-label={ui.header.studyGuideTitle}
             >
               <img
                 src="/images/solon_icon.webp"
                 alt="Σόλων"
-                className="h-5 w-5 shrink-0 rounded-full border border-amber-300/70 bg-[#07192f] object-cover"
+                className="h-4 w-4 shrink-0 rounded-full border border-amber-300/70 bg-[#07192f] object-cover sm:h-5 sm:w-5"
               />
-              <span className="sm:hidden">{ui.header.studyGuideShort}</span>
-              <span className="hidden sm:inline">{ui.header.studyGuide}</span>
+              <span className="lg:hidden">{ui.header.studyGuideShort}</span>
+              <span className="hidden lg:inline">{ui.header.studyGuide}</span>
             </button>
 
             <button
               type="button"
               onClick={() => onUpdateSettings({ language: lang === 'el' ? 'en' : 'el' })}
-              aria-label={lang === 'el' ? 'Switch interface to English' : 'Αλλαγή γλώσσας στα Ελληνικά'}
-              title={lang === 'el' ? 'Switch to English (EN)' : 'Αλλαγή στα Ελληνικά (EL)'}
-              className="flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-xl border border-white/30 bg-white/15 px-2 py-1.5 text-[11px] font-black tracking-wide text-white backdrop-blur-sm transition hover:bg-white/25 sm:px-2.5 sm:py-2"
+              aria-label={
+                lang === 'el'
+                  ? 'Τρέχουσα γλώσσα: Ελληνικά — Αλλαγή σε Αγγλικά (EN)'
+                  : 'Current language: English — Switch to Greek (EL)'
+              }
+              title={
+                lang === 'el'
+                  ? 'Switch to English (EN)'
+                  : 'Αλλαγή στα Ελληνικά (EL)'
+              }
+              className="flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-xl border border-white/30 bg-white/15 px-1.5 py-1.5 text-[11px] font-black tracking-wide text-white backdrop-blur-sm transition hover:bg-white/25 sm:px-2.5 sm:py-2"
             >
-              <span className={lang === 'el' ? 'text-amber-300' : 'text-white/60'}>EL</span>
-              <span className="text-white/40">/</span>
-              <span className={lang === 'en' ? 'text-amber-300' : 'text-white/60'}>EN</span>
+              <span className="sm:hidden text-amber-300">{lang.toUpperCase()}</span>
+              <span className="hidden sm:inline-flex sm:items-center sm:gap-0.5">
+                <span className={lang === 'el' ? 'text-amber-300' : 'text-white/60'}>EL</span>
+                <span className="text-white/40">/</span>
+                <span className={lang === 'en' ? 'text-amber-300' : 'text-white/60'}>EN</span>
+              </span>
             </button>
 
             {dueSecondLookCount > 0 && onOpenSecondLook && (
@@ -181,7 +192,7 @@ export function Header({
                 onClick={onOpenSecondLook}
                 title={ui.header.secondLookTitle}
                 aria-label={`${ui.header.secondLook} (${dueSecondLookCount})`}
-                className="hidden shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-amber-300/60 bg-amber-400/20 px-2.5 py-1 text-xs font-extrabold text-amber-200 transition hover:bg-amber-400/30 md:flex"
+                className="hidden shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-amber-300/60 bg-amber-400/20 px-2.5 py-1 text-xs font-extrabold text-amber-200 transition hover:bg-amber-400/30 lg:flex"
               >
                 <Repeat className="h-3.5 w-3.5 shrink-0" />
                 <span className="hidden 2xl:inline">{ui.header.secondLook}</span>
@@ -212,7 +223,7 @@ export function Header({
                   aria-expanded={teacherOpen}
                   aria-label={ui.header.teachers}
                   title={ui.header.teachersTitle}
-                  className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-white/30 bg-white/15 px-2 py-1.5 text-xs font-bold text-white backdrop-blur-sm transition hover:bg-white/25 sm:px-3 sm:py-2"
+                  className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-white/30 bg-white/15 p-1.5 text-xs font-bold text-white backdrop-blur-sm transition hover:bg-white/25 sm:px-3 sm:py-2"
                 >
                   <Monitor className="h-4 w-4 shrink-0 text-amber-200" />
                   <span className="hidden xl:inline">{ui.header.teachers}</span>
@@ -303,7 +314,7 @@ export function Header({
               }}
               aria-expanded={a11yOpen}
               aria-label={ui.header.accessibilityTitle}
-              className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-white/30 bg-white/15 px-2 py-1.5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/25 sm:px-3 sm:py-2"
+              className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-white/30 bg-white/15 p-1.5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/25 sm:px-3 sm:py-2"
             >
               <Settings2 className="h-4 w-4 shrink-0 text-white" />
               <span className="hidden xl:inline">{ui.header.accessibility}</span>

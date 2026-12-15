@@ -156,6 +156,10 @@ export function applyAccessibilityToDOM(settings: AccessibilitySettings): void {
   const body = document.body;
 
   html.lang = settings.language === 'en' ? 'en' : 'el';
+  document.title =
+    settings.language === 'en'
+      ? 'SocioSkool — Digital Citizenship & Civics Lab'
+      : 'SocioSkool — Ψηφιακό Εργαστήριο Πολιτειότητας & ΚΠΑ';
   html.classList.toggle('dark', settings.darkMode);
   body.classList.toggle('dark', settings.darkMode);
 

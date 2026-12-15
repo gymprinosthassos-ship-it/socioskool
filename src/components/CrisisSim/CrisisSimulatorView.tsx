@@ -587,9 +587,7 @@ export function CrisisSimulatorView({
         : undefined;
     const savedDeltaStr =
       savedDelta !== undefined
-        ? savedDelta > 0
-          ? `+${savedDelta}`
-          : `${savedDelta}`
+        ? `${savedDelta > 0 ? '+' : ''}${savedDelta.toFixed(1)}`
         : '';
 
     return (
