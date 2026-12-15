@@ -76,4 +76,4 @@ Teachers and contributors can translate existing scenarios or contribute new 5-t
 ## License
 
 - **Source code**: [MIT License](./LICENSE) — Copyright (c) 2026 ANASKALLI (Anastasios Kallinikos)
-- **Original Crisis Scenarios & Educational Materials**: [CC BY-SA 4.0](./LICENSE)
+- **Original Crisis Scenarios & Educational Materials**: [CC BY-SA 4.0](./CONTENT_LICENSE.md)
