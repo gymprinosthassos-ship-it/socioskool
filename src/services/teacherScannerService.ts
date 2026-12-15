@@ -577,10 +577,53 @@ export function aggregateClassPasses(passes: StudentPassV2[]): ClassSummary {
   };
 }
 
+const DEMO_QUESTIONS_EN: Record<string, { moduleTitle: string; questionText: string }> = {
+  'MOD-04': {
+    moduleTitle: 'Polity & Constitutional Regimes',
+    questionText: 'What is the key difference between a parliamentary republic and a presidential republic?',
+  },
+  'MOD-06': {
+    moduleTitle: 'Separation of the Three Powers',
+    questionText: 'How does Parliament hold the government accountable through a vote of confidence?',
+  },
+  'MOD-08': {
+    moduleTitle: 'Elections, Parties & Participation',
+    questionText: 'How do simple proportional representation and reinforced proportional voting differ?',
+  },
+};
+
+const DEMO_QUESTION_OVERRIDES_EN: Record<string, string> = {
+  'Πώς ελέγχει η Βουλή την Κυβέρνηση στην πράξη με την ψήφο εμπιστοσύνης;':
+    'How does Parliament hold the government accountable through a vote of confidence?',
+  'Ποια η διαφορά Προεδρευόμενης από Προεδρικής Δημοκρατίας;':
+    'What is the key difference between a parliamentary republic and a presidential republic?',
+  'Τι σημαίνει «απλή αναλογική» vs «ενισχυμένη αναλογική» στις εκλογές;':
+    'How do simple proportional representation and reinforced proportional voting differ?',
+  'Γιατί τα δικαστήρια πρέπει να είναι ανεξάρτητα από τους υπουργούς;':
+    'Why must the judiciary remain independent from government ministers?',
+  'Μπορεί να υπάρχει δημοκρατία χωρίς Σύνταγμα;':
+    'Can a modern democracy function sustainably without a constitution?',
+};
+
 /**
  * Generates 8 realistic anonymous student passes for classroom demo / evaluation.
  */
-export function generateDemoClassPasses(): StudentPassV2[] {
+export function generateDemoClassPasses(lang: AppLanguage = 'el'): StudentPassV2[] {
+  const passes = buildGreekDemoClassPasses();
+  if (lang !== 'en') return passes;
+  return passes.map((p, idx) => ({
+    ...p,
+    alias: `Student #${idx + 1}`,
+    className: 'Grade 9A',
+    teacherQuestions: p.teacherQuestions.map((q) => ({
+      moduleId: q.moduleId,
+      moduleTitle: DEMO_QUESTIONS_EN[q.moduleId]?.moduleTitle ?? q.moduleTitle,
+      questionText: DEMO_QUESTION_OVERRIDES_EN[q.questionText] ?? q.questionText,
+    })),
+  }));
+}
+
+function buildGreekDemoClassPasses(): StudentPassV2[] {
   const today = new Date().toISOString().slice(0, 10);
   return [
     {

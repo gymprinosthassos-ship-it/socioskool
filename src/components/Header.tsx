@@ -226,7 +226,7 @@ export function Header({
                   className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-white/30 bg-white/15 p-1.5 text-xs font-bold text-white backdrop-blur-sm transition hover:bg-white/25 sm:px-3 sm:py-2"
                 >
                   <Monitor className="h-4 w-4 shrink-0 text-amber-200" />
-                  <span className="hidden xl:inline">{ui.header.teachers}</span>
+                  <span className="hidden min-[1150px]:inline">{ui.header.teachers}</span>
                 </button>
                 {teacherOpen && (
                   <div
@@ -317,7 +317,7 @@ export function Header({
               className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-white/30 bg-white/15 p-1.5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/25 sm:px-3 sm:py-2"
             >
               <Settings2 className="h-4 w-4 shrink-0 text-white" />
-              <span className="hidden xl:inline">{ui.header.accessibility}</span>
+              <span className="hidden min-[1150px]:inline">{ui.header.accessibility}</span>
             </button>
 
             {/* Accessibility & Backup Popover */}

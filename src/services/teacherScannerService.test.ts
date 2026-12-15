@@ -247,5 +247,18 @@ describe('teacherScannerService', () => {
     expect(reportHtml).toContain('SocioSkool');
     expect(reportHtml).toContain('Zero-PII');
     expect(reportHtml).toContain('Pre');
+
+    const demoEn = generateDemoClassPasses('en');
+    expect(demoEn).toHaveLength(8);
+    expect(demoEn[0].alias).toBe('Student #1');
+    expect(demoEn[0].className).toBe('Grade 9A');
+    expect(demoEn[0].teacherQuestions[0].questionText).toContain('Parliament');
+    const demoEnSummary = aggregateClassPasses(demoEn);
+    expect(demoEnSummary.weakestModules.map((m) => m.moduleId).sort()).toEqual([
+      'MOD-04',
+      'MOD-06',
+      'MOD-08',
+    ]);
+    expect(demoEnSummary.pilotMetrics.avgDelta).toBeGreaterThan(0);
   });
 });

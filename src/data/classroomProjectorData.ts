@@ -250,3 +250,249 @@ export function getProjectorDilemmas(lang: AppLanguage = 'el'): ProjectorDilemma
   return lang === 'en' ? PROJECTOR_DILEMMAS_EN : PROJECTOR_DILEMMAS;
 }
 
+export interface ProjectorQuizQuestion {
+  id: string;
+  topicLabel: string;
+  question: string;
+  options: [string, string, string, string];
+  correctIndex: number;
+  explanation: string;
+}
+
+export const PROJECTOR_QUIZ_EN: ProjectorQuizQuestion[] = [
+  {
+    id: 'pq-en-01',
+    topicLabel: 'Rule of Law & Constitutions',
+    question: 'What does "proportionality" require when a public school considers restricting student privacy for safety?',
+    options: [
+      'Always choosing the strictest possible surveillance available',
+      'Using the least intrusive effective measure needed to achieve a legitimate goal',
+      'Holding a majority student vote to override constitutional rights',
+      'Outsourcing camera monitoring exclusively to private vendors',
+    ],
+    correctIndex: 1,
+    explanation: 'Proportionality ensures limits on fundamental rights are necessary, suitable, and the least intrusive option.',
+  },
+  {
+    id: 'pq-en-02',
+    topicLabel: 'Digital Rights & GDPR',
+    question: 'Under the EU GDPR (Article 8), why cannot a tech company trade free hardware for biometric tracking of school corridors?',
+    options: [
+      'Minors receive special protection and cannot have personal data monetized as a commercial bargain',
+      'Schools are barred from receiving any computer equipment donations',
+      'Only university campuses may use facial recognition on minors',
+      'Hardware vendors must wait 30 days before installing classroom devices',
+    ],
+    correctIndex: 0,
+    explanation: 'Children merit specific protection under GDPR; consent is invalid if tied to coercive or commercial data extraction in schools.',
+  },
+  {
+    id: 'pq-en-03',
+    topicLabel: 'Separation of Powers',
+    question: 'Why must courts remain independent from cabinet ministers and elected majorities?',
+    options: [
+      'So judges can write new school budgets faster',
+      'So legal disputes and constitutional rights are judged fairly without political pressure',
+      'So Parliament never needs to debate new legislation',
+      'So police forces can bypass judicial warrants during emergencies',
+    ],
+    correctIndex: 1,
+    explanation: 'Judicial independence is an essential check and balance protecting citizens and minorities under the Rule of Law.',
+  },
+  {
+    id: 'pq-en-04',
+    topicLabel: 'Democracy & Civil Society',
+    question: 'Can a 60% majority vote validly abolish the basic human rights of the remaining 40% in a constitutional democracy?',
+    options: [
+      'Yes, because democracy means unconditional majority rule in every matter',
+      'No — constitutional democracy pairs majority rule with protected minority and individual rights',
+      'Yes, provided turnout exceeds 75% in municipal elections',
+      'Only if the vote takes place through an anonymous online poll',
+    ],
+    correctIndex: 1,
+    explanation: 'Modern liberal democracy is not bare majoritarianism; entrenched fundamental rights shield every person.',
+  },
+  {
+    id: 'pq-en-05',
+    topicLabel: 'Due Process & Fairness',
+    question: 'Which core legal principle prohibits punishing a student before checking evidence and hearing their side?',
+    options: [
+      'Prior censorship',
+      'Presumption of innocence and right to a prior hearing',
+      'Parliamentary immunity',
+      'Fiscal austerity',
+    ],
+    correctIndex: 1,
+    explanation: 'Both ECHR Article 6 and democratic administrative law guarantee the presumption of innocence and right to be heard.',
+  },
+  {
+    id: 'pq-en-06',
+    topicLabel: 'EU & Disinformation',
+    question: 'How does the EU Digital Services Act (DSA) primarily strengthen democratic resilience against deepfakes?',
+    options: [
+      'By requiring prior government approval before students post online',
+      'Through algorithmic transparency, synthetic-content labeling, and independent fact-checking access',
+      'By banning all political commentary 30 days before local elections',
+      'By closing school student newspapers',
+    ],
+    correctIndex: 1,
+    explanation: 'The DSA focuses on platform accountability, transparency, and systemic-risk safeguards without sweeping prior censorship.',
+  },
+  {
+    id: 'pq-en-07',
+    topicLabel: 'Freedom of Expression',
+    question: 'Why do democratic constitutions forbid prior censorship while allowing post-publication legal accountability?',
+    options: [
+      'Because prior state/official filtering chills open debate and hands authorities unchecked power over speech',
+      'Because defamation laws do not apply once content is printed',
+      'Because social media platforms have no community standards',
+      'Because schools can never investigate online bullying',
+    ],
+    correctIndex: 0,
+    explanation: 'Forbidding prior censorship protects free public debate while holding speakers accountable afterward for unlawful harm.',
+  },
+  {
+    id: 'pq-en-08',
+    topicLabel: 'Local Governance & Inclusion',
+    question: 'In a municipal youth participatory budget, how can smaller outlying neighborhoods avoid permanent exclusion?',
+    options: [
+      'Allow residents of larger districts to vote twice',
+      'Reserve guaranteed neighborhood quotas or equity criteria alongside open voting',
+      'Replace voting with random lottery allocation for all city roads',
+      'Eliminate youth assemblies entirely',
+    ],
+    correctIndex: 1,
+    explanation: 'Substantive equality combines democratic participation with structural safeguards for smaller or underserved communities.',
+  },
+  {
+    id: 'pq-en-09',
+    topicLabel: 'Public Procurement & Integrity',
+    question: 'What warning sign indicates a municipal tender may be "tailored" (non-competitive)?',
+    options: [
+      'Publishing technical specs openly 30 days in advance',
+      'Including narrow, arbitrary requirements that match only a single politically connected supplier',
+      'Inviting independent engineers to audit bid documents',
+      'Uploading signed invoices to a public transparency portal',
+    ],
+    correctIndex: 1,
+    explanation: 'Tailored specifications distort fair competition and undermine public trust in local institutions.',
+  },
+  {
+    id: 'pq-en-10',
+    topicLabel: 'Parliamentary Accountability',
+    question: 'How does a legislature oversee the executive government in a parliamentary democracy?',
+    options: [
+      'Through ministerial questioning, inquiry committees, budget scrutiny, and votes of confidence',
+      'By appointing mayors to lead national supreme courts',
+      'By cancelling opposition party broadcasts during debates',
+      'By transferring judicial rulings to municipal councils',
+    ],
+    correctIndex: 0,
+    explanation: 'Parliament holds the government accountable continuously through oversight tools and confidence votes.',
+  },
+  {
+    id: 'pq-en-11',
+    topicLabel: 'Human Rights & Accessibility',
+    question: 'Under Articles 21 and 26 of the EU Charter of Fundamental Rights, why must a school phone ban include medical/assistive exceptions?',
+    options: [
+      'So teachers can play classroom music videos during breaks',
+      'Because blanket rules must never exclude learners relying on glucose sensors, hearing aids, or reading aids',
+      'Because assistive apps do not work inside concrete buildings',
+      'To exempt student council officers from school rules',
+    ],
+    correctIndex: 1,
+    explanation: 'Reasonable accommodation and non-discrimination ensure universal school rules support inclusion rather than exclusion.',
+  },
+  {
+    id: 'pq-en-12',
+    topicLabel: 'CoE RFCDC Competences',
+    question: 'Which approach best reflects restorative justice after a student shares a harmful prank deepfake?',
+    options: [
+      'Quietly deleting the post and pretending nothing happened',
+      'Public accountability, apology/repair toward the targeted peer, and peer media-literacy education',
+      'Automatic expulsion with zero dialogue or explanation',
+      'Allowing anonymous gossip accounts to continue unchecked',
+    ],
+    correctIndex: 1,
+    explanation: 'Restorative justice repairs harm to the victim, teaches responsibility, and strengthens the wider school community.',
+  },
+  {
+    id: 'pq-en-13',
+    topicLabel: 'Media Literacy & Verification',
+    question: 'What is the most reliable first action before a student newspaper reports on a shocking viral clip?',
+    options: [
+      'Repost it immediately asking "What do you think?" to boost clicks',
+      'Cross-check sources, inspect metadata/inconsistencies, and seek comment from those involved',
+      'Wait until election ballots are counted to mention it',
+      'Publish an anonymous satirical meme attacking one side',
+    ],
+    correctIndex: 1,
+    explanation: 'Editorial verification and right of reply prevent amplification of synthetic disinformation.',
+  },
+  {
+    id: 'pq-en-14',
+    topicLabel: 'Social & Civic Rights',
+    question: 'How do civil and political rights differ from social rights in European constitutions?',
+    options: [
+      'Civil/political rights protect liberties & participation (e.g., speech, voting), while social rights safeguard welfare (e.g., education, healthcare)',
+      'Social rights apply only to tourists visiting the European Union',
+      'Civil rights exist only online while social rights apply only in villages',
+      'They are identical terms referring strictly to tax collection',
+    ],
+    correctIndex: 0,
+    explanation: 'Human dignity depends on both protective liberties (first-generation rights) and positive social guarantees (second-generation rights).',
+  },
+  {
+    id: 'pq-en-15',
+    topicLabel: 'EU Principle of Subsidiarity',
+    question: 'What does the EU Principle of Subsidiarity mean in practice?',
+    options: [
+      'Decisions should be taken as closely as possible to citizens, acting at EU level only when local/national action is insufficient',
+      'Every local school bell schedule must be approved in Brussels',
+      'Municipalities may ignore fundamental EU treaties whenever convenient',
+      'Only the largest EU Member State votes on education policy',
+    ],
+    correctIndex: 0,
+    explanation: 'Subsidiarity balances European coordination on shared challenges with respect for national and local autonomy.',
+  },
+  {
+    id: 'pq-en-16',
+    topicLabel: 'Forms of Democratic Government',
+    question: 'What key feature distinguishes a parliamentary republic from a presidential republic?',
+    options: [
+      'In a parliamentary republic, the executive government depends on the confidence of the elected parliament',
+      'In a presidential republic, citizens are not permitted to vote for parliament',
+      'Parliamentary republics have no written constitution',
+      'Presidential republics lack independent courts',
+    ],
+    correctIndex: 0,
+    explanation: 'In a parliamentary system the Prime Minister and cabinet need parliamentary confidence; in a presidential system the President holds separate executive mandate.',
+  },
+  {
+    id: 'pq-en-17',
+    topicLabel: 'Environmental & Future Rights',
+    question: 'Why is public green-space and clean-water planning treated as a civic-rights issue as well as a budget choice?',
+    options: [
+      'Because sustainable, healthy public spaces safeguard equal well-being and future generations',
+      'Because parks never require municipal maintenance funding',
+      'Because private clubs own all public sidewalks',
+      'Because environmental law applies only outside cities',
+    ],
+    correctIndex: 0,
+    explanation: 'Environmental protection is increasingly recognized constitutionally and in EU policy as vital to human dignity and equity.',
+  },
+  {
+    id: 'pq-en-18',
+    topicLabel: 'Privacy & Group Chats',
+    question: 'When offensive memes from an "off-hours private group chat" leak across school and cause severe harassment, why may a school intervene?',
+    options: [
+      'Harassment disrupting a student’s dignity and safe access to education triggers school duty of care',
+      'Schools monitor every student home phone by default 24/7',
+      'Private humor automatically cancels anti-bullying safeguards',
+      'Teachers must punish the victim for reporting screenshots',
+    ],
+    correctIndex: 0,
+    explanation: 'While private communications deserve protection, targeted abuse harming the school environment requires proportional safeguarding and mediation.',
+  },
+];
+

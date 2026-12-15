@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getUIStrings, getStudyStyleMeta, normalizeLang } from './i18n';
 import { getCrisisMetersMeta, getCrisisScenarios } from '../data/crisisScenarios';
-import { getProjectorDilemmas } from '../data/classroomProjectorData';
+import { PROJECTOR_QUIZ_EN, getProjectorDilemmas } from '../data/classroomProjectorData';
 import {
   PILOT_CHECK_ITEMS,
   detectCrisisAlerts,
@@ -80,5 +80,13 @@ describe('SocioSkool 2.5 Bilingual (EL/EN) Integrity', () => {
 
     expect(PILOT_CHECK_ITEMS.el).toHaveLength(3);
     expect(PILOT_CHECK_ITEMS.en).toHaveLength(3);
+
+    expect(PROJECTOR_QUIZ_EN).toHaveLength(18);
+    for (const q of PROJECTOR_QUIZ_EN) {
+      expect(q.options).toHaveLength(4);
+      expect(q.correctIndex).toBeGreaterThanOrEqual(0);
+      expect(q.correctIndex).toBeLessThan(4);
+      expect(q.explanation.trim().length).toBeGreaterThan(10);
+    }
   });
 });

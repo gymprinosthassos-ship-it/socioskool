@@ -259,13 +259,13 @@ export function TeacherScannerModal({
   };
 
   const handleLoadDemoClass = () => {
-    const demoPasses = generateDemoClassPasses();
+    const demoPasses = generateDemoClassPasses(lang);
     setPasses(demoPasses);
     setCheckedQuestions({});
     setStatus({
       type: 'success',
       text: isEn
-        ? 'Loaded 8 anonymous demo student passes (Class Γ1).'
+        ? 'Loaded 8 anonymous demo student passes (Grade 9A).'
         : 'Φορτώθηκαν 8 ανώνυμα πάσα δοκιμαστικής τάξης (Τμήμα Γ1).',
     });
   };
@@ -754,7 +754,19 @@ export function TeacherScannerModal({
                             {mod.missedCount} {isEn ? 'missed' : 'λάθη'}
                           </span>
                         </div>
-                        <div className="mt-2 text-xs font-extrabold text-slate-900">{mod.title}</div>
+                        <div className="mt-2 text-xs font-extrabold text-slate-900">
+                          {isEn
+                            ? `${mod.moduleId} • ${
+                                mod.moduleId === 'MOD-04'
+                                  ? 'Polity & Constitutional Regimes'
+                                  : mod.moduleId === 'MOD-06'
+                                    ? 'Separation of the Three Powers'
+                                    : mod.moduleId === 'MOD-08'
+                                      ? 'Elections, Parties & Participation'
+                                      : `Curriculum Unit ${mod.unitNumber}`
+                              }`
+                            : mod.title}
+                        </div>
                         <div className="mt-1 text-[11px] text-slate-600">
                           {isEn ? 'Avg Quiz:' : 'Μ.Ο. Κουίζ:'}{' '}
                           <strong className="text-slate-900">{mod.avgScore}%</strong> •{' '}

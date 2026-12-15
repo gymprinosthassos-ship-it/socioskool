@@ -18,7 +18,7 @@ import {
   Zap,
 } from 'lucide-react';
 import type { AppLanguage, QuizQuestion, StudyStyle } from '../../types';
-import { getProjectorDilemmas } from '../../data/classroomProjectorData';
+import { PROJECTOR_QUIZ_EN, getProjectorDilemmas } from '../../data/classroomProjectorData';
 import { normalizeLang } from '../../services/i18n';
 import { CIVIC_MODULES } from '../../data/modules';
 import { MODULE_FINAL_EXERCISES } from '../../data/modules/moduleExercises';
@@ -103,7 +103,22 @@ function createTeams(count: number): TeamState[] {
   }));
 }
 
-function buildShuffledQuestionDeck(): ShuffledQuizItem[] {
+function buildShuffledQuestionDeck(lang: AppLanguage): ShuffledQuizItem[] {
+  if (lang === 'en') {
+    return shuffleArray(PROJECTOR_QUIZ_EN).map((q) => {
+      const shuffled = shuffleQuizOptions(q.options, q.correctIndex);
+      return {
+        id: q.id,
+        question: q.question,
+        options: shuffled.options,
+        correctIndex: shuffled.correctIndex,
+        explanation: q.explanation,
+        unitNumber: 0,
+        moduleTitle: q.topicLabel,
+      };
+    });
+  }
+
   const seenQuestions = new Set<string>();
   const rawPool: ShuffledQuizItem[] = [];
 
@@ -183,7 +198,7 @@ export function ClassroomProjectorModal({
   const [teamCount, setTeamCount] = useState<number>(2);
   const [teams, setTeams] = useState<TeamState[]>(() => createTeams(2));
   const [activeTeamIndex, setActiveTeamIndex] = useState<number>(0);
-  const [deck, setDeck] = useState<ShuffledQuizItem[]>(() => buildShuffledQuestionDeck());
+  const [deck, setDeck] = useState<ShuffledQuizItem[]>(() => buildShuffledQuestionDeck(lang));
   const [questionIdx, setQuestionIdx] = useState<number>(0);
   const [selectedAnswerIdx, setSelectedAnswerIdx] = useState<number | null>(null);
   const [activeShield, setActiveShield] = useState<boolean>(false);
@@ -191,6 +206,16 @@ export function ClassroomProjectorModal({
   const [raceTimerEnabled, setRaceTimerEnabled] = useState<boolean>(!isCalm);
   const [raceSecondsLeft, setRaceSecondsLeft] = useState<number>(20);
   const [lastTurnFeedback, setLastTurnFeedback] = useState<TurnFeedback | null>(null);
+
+  useEffect(() => {
+    setDeck(buildShuffledQuestionDeck(lang));
+    setQuestionIdx(0);
+    setSelectedAnswerIdx(null);
+    setActiveShield(false);
+    setActiveDouble(false);
+    setRaceSecondsLeft(20);
+    setLastTurnFeedback(null);
+  }, [lang]);
 
   const selectedDilemma = useMemo(
     () => dilemmas.find((d) => d.id === selectedDilemmaId) ?? dilemmas[0],
@@ -333,7 +358,7 @@ export function ClassroomProjectorModal({
 
   const handleResetRace = () => {
     setTeams(createTeams(teamCount));
-    setDeck(buildShuffledQuestionDeck());
+    setDeck(buildShuffledQuestionDeck(lang));
     setQuestionIdx(0);
     setActiveTeamIndex(0);
     setSelectedAnswerIdx(null);
@@ -824,8 +849,8 @@ export function ClassroomProjectorModal({
                   </button>
                 ))}
                 {isEn && (
-                  <span className="ml-1 rounded-full border border-sky-400/40 bg-sky-500/15 px-2.5 py-0.5 text-[11px] font-bold text-sky-300">
-                    Greek Civics Quiz Bank (el-GR)
+                  <span className="ml-1 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
+                    International Civics Quiz Bank (EN)
                   </span>
                 )}
               </div>
@@ -922,9 +947,11 @@ export function ClassroomProjectorModal({
               <section className="rounded-3xl border border-slate-700 bg-slate-900 p-6 shadow-2xl sm:p-8">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <span className="rounded-full bg-slate-800 px-3.5 py-1 text-xs font-bold text-sky-300 sm:text-sm">
-                    {isEn
-                      ? `Unit ${currentQuestion.unitNumber}: ${currentQuestion.moduleTitle} • Question #${questionIdx + 1}`
-                      : `Ενότητα ${currentQuestion.unitNumber}: ${currentQuestion.moduleTitle} • Ερώτηση #${questionIdx + 1}`}
+                    {currentQuestion.unitNumber > 0
+                      ? isEn
+                        ? `Unit ${currentQuestion.unitNumber}: ${currentQuestion.moduleTitle} • Question #${questionIdx + 1}`
+                        : `Ενότητα ${currentQuestion.unitNumber}: ${currentQuestion.moduleTitle} • Ερώτηση #${questionIdx + 1}`
+                      : `${currentQuestion.moduleTitle} • ${isEn ? 'Question' : 'Ερώτηση'} #${questionIdx + 1}`}
                   </span>
 
                   {!isCalm && raceTimerEnabled && (
