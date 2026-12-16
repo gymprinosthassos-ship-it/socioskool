@@ -26,6 +26,7 @@ export interface StudentPassV2 {
   quizScores: Record<string, number>;
   missedQuestionIds: string[];
   completedScenarios: string[];
+  completedLabs?: string[];
   teacherQuestions: StudentPassTeacherQuestion[];
   studyStyle?: StudyStyle;
   pilotSummary?: StudentPassPilotSummary;
@@ -63,6 +64,7 @@ export interface ClassSummary {
   avgXp: number;
   avgScore: number;
   scenarioCompletions: Record<string, number>;
+  labCompletions: Record<string, number>;
   moduleStats: ModuleClassStat[];
   weakestModules: ModuleClassStat[];
   allQuestions: AggregatedQuestion[];
@@ -147,6 +149,13 @@ const SCENARIO_ID_ORDER: readonly string[] = [
   'climate-heatwave-school',
 ];
 
+const LAB_ID_ORDER: readonly string[] = [
+  'lab-rights-desk',
+  'lab-fact-check',
+  'lab-municipal-pie',
+  'lab-class-judge',
+];
+
 const ARCHETYPE_ID_ORDER: readonly string[] = [
   'rule-of-law-defender',
   'authoritarian-technocrat',
@@ -200,6 +209,21 @@ function scenarioIdToCompactRef(scenarioId: string): number | string {
 function compactRefToScenarioId(ref: unknown): string {
   if (typeof ref === 'number' && Number.isInteger(ref) && ref >= 1 && ref <= SCENARIO_ID_ORDER.length) {
     return SCENARIO_ID_ORDER[ref - 1];
+  }
+  if (typeof ref === 'string' && ref.trim()) {
+    return ref.trim();
+  }
+  return '';
+}
+
+function labIdToCompactRef(labId: string): number | string {
+  const idx = LAB_ID_ORDER.indexOf(labId);
+  return idx >= 0 ? idx + 1 : labId;
+}
+
+function compactRefToLabId(ref: unknown): string {
+  if (typeof ref === 'number' && Number.isInteger(ref) && ref >= 1 && ref <= LAB_ID_ORDER.length) {
+    return LAB_ID_ORDER[ref - 1];
   }
   if (typeof ref === 'string' && ref.trim()) {
     return ref.trim();
@@ -309,6 +333,7 @@ export function encodeStudentPassV2(
   const missedQuestionIds = uniqueStringArray(progress.missedQuestionIds ?? []).slice(-15);
   const completedModules = uniqueStringArray(progress.completedModules ?? []);
   const completedScenarios = uniqueStringArray(progress.completedScenarios ?? []);
+  const completedLabs = uniqueStringArray(progress.completedLabs ?? []);
   const quizScores = sanitizeQuizScores(progress.quizScores);
   const validStyle = sanitizeStudyStyle(studyStyle);
   const pilotSummary = summarizePilotRuns(progress);
@@ -323,6 +348,7 @@ export function encodeStudentPassV2(
     quizScores,
     missedQuestionIds,
     completedScenarios,
+    ...(completedLabs.length > 0 ? { completedLabs } : {}),
     teacherQuestions: latestQuestions,
     ...(validStyle ? { studyStyle: validStyle } : {}),
     ...(pilotSummary ? { pilotSummary } : {}),
@@ -344,6 +370,7 @@ export function encodeStudentPassCompactQR(
   const className = (progress.profile.className.trim() || 'Γ΄ Γυμνασίου').slice(0, 24);
   const completedModules = uniqueStringArray(progress.completedModules ?? []).map(moduleIdToCompactRef);
   const completedScenarios = uniqueStringArray(progress.completedScenarios ?? []).map(scenarioIdToCompactRef);
+  const completedLabs = uniqueStringArray(progress.completedLabs ?? []).map(labIdToCompactRef);
   const missedQuestionIds = uniqueStringArray(progress.missedQuestionIds ?? []).slice(-10);
 
   const sanitizedScores = sanitizeQuizScores(progress.quizScores);
@@ -376,6 +403,10 @@ export function encodeStudentPassCompactQR(
     t: latestQuestions,
     d: new Date().toISOString().slice(0, 10),
   };
+
+  if (completedLabs.length > 0) {
+    compactPayload.l = completedLabs;
+  }
 
   if (validStyle) {
     compactPayload.u = STUDY_STYLE_TO_CODE[validStyle];
@@ -456,6 +487,18 @@ export function parseStudentPassPayload(raw: string): StudentPassV2 | null {
       }
     }
 
+    const completedLabs: string[] = [];
+    const seenLabs = new Set<string>();
+    if (Array.isArray(obj.l)) {
+      for (const ref of obj.l) {
+        const labId = compactRefToLabId(ref);
+        if (labId && !seenLabs.has(labId)) {
+          seenLabs.add(labId);
+          completedLabs.push(labId);
+        }
+      }
+    }
+
     const teacherQuestions: StudentPassTeacherQuestion[] = [];
     if (Array.isArray(obj.t)) {
       for (const entry of obj.t.slice(-6)) {
@@ -503,6 +546,7 @@ export function parseStudentPassPayload(raw: string): StudentPassV2 | null {
       quizScores,
       missedQuestionIds: uniqueStringArray(obj.w).slice(-15),
       completedScenarios,
+      completedLabs,
       teacherQuestions,
       ...(studyStyle ? { studyStyle } : {}),
       ...(pilotSummary ? { pilotSummary } : {}),
@@ -553,6 +597,7 @@ export function parseStudentPassPayload(raw: string): StudentPassV2 | null {
       quizScores: sanitizeQuizScores(obj.quizScores),
       missedQuestionIds: uniqueStringArray(obj.missedQuestionIds).slice(-15),
       completedScenarios: uniqueStringArray(obj.completedScenarios),
+      completedLabs: uniqueStringArray(obj.completedLabs),
       teacherQuestions,
       ...(studyStyle ? { studyStyle } : {}),
       ...(pilotSummary ? { pilotSummary } : {}),
@@ -640,6 +685,7 @@ export function aggregateClassPasses(passes: StudentPassV2[]): ClassSummary {
       avgXp: 0,
       avgScore: 0,
       scenarioCompletions: {},
+      labCompletions: {},
       moduleStats: CIVIC_MODULES.map((m) => ({
         moduleId: m.id,
         unitNumber: m.unitNumber,
@@ -671,6 +717,7 @@ export function aggregateClassPasses(passes: StudentPassV2[]): ClassSummary {
   const archetypeCounts: Record<string, number> = {};
 
   const scenarioCompletions: Record<string, number> = {};
+  const labCompletions: Record<string, number> = {};
   const completedCounts: Record<string, number> = {};
   const scoreSums: Record<string, number> = {};
   const scoreCounts: Record<string, number> = {};
@@ -725,6 +772,10 @@ export function aggregateClassPasses(passes: StudentPassV2[]): ClassSummary {
 
     for (const scenarioId of pass.completedScenarios) {
       scenarioCompletions[scenarioId] = (scenarioCompletions[scenarioId] ?? 0) + 1;
+    }
+
+    for (const labId of pass.completedLabs ?? []) {
+      labCompletions[labId] = (labCompletions[labId] ?? 0) + 1;
     }
 
     for (const q of pass.teacherQuestions) {
@@ -792,6 +843,7 @@ export function aggregateClassPasses(passes: StudentPassV2[]): ClassSummary {
     avgXp: Math.round(totalXp / studentCount),
     avgScore: totalScoreCount > 0 ? Math.round(totalScoreSum / totalScoreCount) : 0,
     scenarioCompletions,
+    labCompletions,
     moduleStats,
     weakestModules,
     allQuestions,

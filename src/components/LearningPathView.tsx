@@ -60,6 +60,85 @@ export function LearningPathView({
 
   const nextModule =
     CIVIC_MODULES.find((m) => !progress.completedModules.includes(m.id)) ?? CIVIC_MODULES[0];
+  const isEn = lang === 'en';
+
+  const completedModulesSet = new Set(progress.completedModules);
+  const matchingUnfinishedLab = labsMeta.find(
+    (lab) =>
+      !completedLabsSet.has(lab.id) &&
+      lab.moduleIds.some((modId) => completedModulesSet.has(modId))
+  );
+  const matchingUnfinishedScenario = crisisScenarios.find(
+    (sc) =>
+      !completedScenariosSet.has(sc.id) &&
+      sc.moduleIds.some((modId) => completedModulesSet.has(modId))
+  );
+
+  const smartAction = (() => {
+    if (dueSecondLookCount > 0 && onOpenSecondLook) {
+      return {
+        badge: isEn ? 'Smart Next Step • Review' : 'Επόμενο Έξυπνο Βήμα • Επανάληψη',
+        title: isEn
+          ? `Review ${dueSecondLookCount} due question(s) in Second Look`
+          : `Κάνε επανάληψη σε ${dueSecondLookCount} ερωτήσεις στη «2η Ματιά»`,
+        desc: isEn
+          ? 'Reinforce missed concepts before advancing to new material.'
+          : 'Σταθεροποίησε τα σημεία που σε δυσκόλεψαν πριν προχωρήσεις παρακάτω.',
+        cta: isEn ? 'Open Second Look' : 'Άνοιγμα 2ης Ματιάς',
+        onClick: onOpenSecondLook,
+      };
+    }
+    if (matchingUnfinishedLab && onOpenCivicLab) {
+      return {
+        badge: isEn ? 'Smart Next Step • Civic Lab' : 'Επόμενο Έξυπνο Βήμα • Εργαστήριο',
+        title: `${matchingUnfinishedLab.icon} ${matchingUnfinishedLab.title}`,
+        desc: isEn
+          ? 'You completed the matching unit theory — apply it in this interactive lab!'
+          : 'Ολοκλήρωσες τη σχετική θεωρία — δοκίμασέ τη τώρα στην πράξη!',
+        cta: isEn ? 'Open Lab' : 'Άνοιγμα Εργαστηρίου',
+        onClick: () => onOpenCivicLab(matchingUnfinishedLab.id),
+      };
+    }
+    if (matchingUnfinishedScenario && onOpenCrisisScenario) {
+      return {
+        badge: isEn ? 'Smart Next Step • Crisis Sim' : 'Επόμενο Έξυπνο Βήμα • Σενάριο',
+        title: matchingUnfinishedScenario.title,
+        desc: isEn
+          ? 'Put your unit knowledge to the test in a 5-turn decision simulation.'
+          : 'Εφάρμοσε όσα έμαθες στην ενότητα σε ένα ρεαλιστικό σενάριο 5 γύρων.',
+        cta: isEn ? 'Start Scenario' : 'Έναρξη Σεναρίου',
+        onClick: () => onOpenCrisisScenario(matchingUnfinishedScenario.id),
+      };
+    }
+    if (completedCount < CIVIC_MODULES.length) {
+      return {
+        badge: isEn ? 'Smart Next Step • Theory' : 'Επόμενο Έξυπνο Βήμα • Θεωρία',
+        title: isEn
+          ? `Unit ${nextModule.unitNumber}: ${nextModule.title}`
+          : `Ενότητα ${nextModule.unitNumber}: ${nextModule.title}`,
+        desc: isEn
+          ? 'Continue your curriculum roadmap with the next unit.'
+          : 'Συνέχισε τη διαδρομή σου με την επόμενη θεματική ενότητα.',
+        cta: isEn ? 'Open Unit' : 'Μετάβαση στην Ενότητα',
+        onClick: () => onSelectModule(nextModule.id),
+      };
+    }
+    return {
+      badge: isEn ? 'All Caught Up!' : 'Ολοκληρωμένη Πορεία!',
+      title: isEn
+        ? 'View your Civic Readiness Certificate'
+        : 'Δες τη Βεβαίωση Επίδοσης & Προόδου σου',
+      desc: isEn
+        ? 'You completed all curriculum units — review your achievements or replay scenarios.'
+        : 'Ολοκλήρωσες όλες τις ενότητες — εξήγαγε τη βεβαίωσή σου ή παίξε σενάρια.',
+      cta: isEn ? 'Open Certificate' : 'Άνοιγμα Βεβαίωσης',
+      onClick: onOpenCertificate,
+    };
+  })();
+
+  const readinessTotal = CIVIC_MODULES.length + crisisScenarios.length + labsMeta.length;
+  const readinessDone = completedCount + unlockedScenarioCount + unlockedLabsCount;
+  const readinessPct = readinessTotal > 0 ? Math.round((readinessDone / readinessTotal) * 100) : 0;
 
   const handleReset = () => {
     if (window.confirm(ui.resetConfirm)) {
@@ -101,6 +180,50 @@ export function LearningPathView({
             className="h-full rounded-full bg-gradient-to-r from-sky-300 to-emerald-400 transition-all duration-500"
             style={{ width: `${percent}%` }}
           />
+        </div>
+      </div>
+
+      {/* Unified Smart Next Step & Readiness Bridge */}
+      <div className="rounded-3xl border border-indigo-200 bg-gradient-to-br from-indigo-50/90 via-white to-sky-50/70 p-5 shadow-sm dark:border-indigo-900 dark:from-indigo-950/40 dark:via-slate-900 dark:to-slate-900">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="min-w-0 flex-1">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-100 px-2.5 py-0.5 text-[11px] font-extrabold text-indigo-800 dark:bg-indigo-900/60 dark:text-indigo-200">
+              <Sparkles className="h-3 w-3" />
+              <span>{smartAction.badge}</span>
+            </div>
+            <h2 className="mt-2 text-base font-extrabold text-slate-900 dark:text-white">
+              {smartAction.title}
+            </h2>
+            <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
+              {smartAction.desc}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={smartAction.onClick}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#0f2b5c] px-4 py-2.5 text-xs font-extrabold text-white shadow-sm transition hover:bg-sky-700"
+          >
+            <span>{smartAction.cta}</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-indigo-100 pt-3 text-[11px] font-bold text-slate-600 dark:border-indigo-900/60 dark:text-slate-300">
+          <span>
+            {isEn ? 'Overall Civic Readiness:' : 'Συνολική Ετοιμότητα Πολίτη:'}{' '}
+            <strong className="text-indigo-700 dark:text-indigo-300">{readinessPct}%</strong>
+          </span>
+          <div className="flex flex-wrap items-center gap-3">
+            <span>
+              {isEn ? 'Theory' : 'Θεωρία'}: {completedCount}/{CIVIC_MODULES.length}
+            </span>
+            <span>
+              {isEn ? 'Scenarios' : 'Σενάρια'}: {unlockedScenarioCount}/{crisisScenarios.length}
+            </span>
+            <span>
+              {isEn ? 'Labs' : 'Εργαστήρια'}: {unlockedLabsCount}/{labsMeta.length}
+            </span>
+          </div>
         </div>
       </div>
 

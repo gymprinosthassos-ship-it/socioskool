@@ -1,6 +1,8 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
+import { BookOpen, ExternalLink } from 'lucide-react';
 import type { AppLanguage, PilotRunRecord, StudyStyle, ViewMode } from '../../types';
 import { getCivicLabsMeta, type CivicLabId } from '../../types/civicLabs';
+import { OFFICIAL_CIVIC_SOURCES } from '../../data/officialCivicSources';
 import { normalizeLang } from '../../services/i18n';
 import { soundService } from '../../services/soundService';
 import { CrisisSimulatorView } from '../CrisisSim/CrisisSimulatorView';
@@ -167,6 +169,42 @@ export function CivicSimulationsHub({
           />
         )}
       </Suspense>
+
+      {activeTab !== 'scenarios' && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-xs shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 font-extrabold text-slate-700 dark:text-slate-200">
+              <BookOpen className="h-3.5 w-3.5 text-sky-600" />
+              <span>{isEn ? 'Reference Sources:' : 'Πηγές Τεκμηρίωσης:'}</span>
+            </span>
+            {OFFICIAL_CIVIC_SOURCES.filter((s) =>
+              activeTab === 'lab-rights-desk' || activeTab === 'lab-class-judge'
+                ? s.id === 'src-parliament' || s.id === 'src-children-ombudsman'
+                : s.id === 'src-eu-corner' || s.id === 'src-photodentro'
+            ).map((src) => (
+              <a
+                key={src.id}
+                href={src.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-bold text-slate-700 hover:border-sky-300 hover:text-sky-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+              >
+                <span>{src.title}</span>
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            ))}
+          </div>
+          {onNavigate && (
+            <button
+              type="button"
+              onClick={() => onNavigate('textbooks')}
+              className="font-extrabold text-sky-700 hover:underline dark:text-sky-300"
+            >
+              {isEn ? 'All Textbooks & Sources →' : 'Όλα τα Βιβλία & Πηγές →'}
+            </button>
+          )}
+        </div>
+      )}
     </section>
   );
 }

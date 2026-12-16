@@ -72,3 +72,22 @@ export const TEXTBOOK_LINKS = [
     url: 'https://ebooks.edu.gr/ebooks/d/8547/5388/21-0209-01_V3_Koinoniki-kai-Politiki-Agogi_G-Gymnasiou_Vivlio-Mathiti.pdf',
   },
 ];
+
+export function getOfficialSourcesForAxis(
+  axisId: string,
+  moduleId?: string
+): OfficialSourceLink[] {
+  let ids: string[];
+  if (moduleId === 'MOD-10') {
+    ids = ['src-eu-corner', 'src-parliament', 'src-photodentro'];
+  } else if (axisId === 'AXIS-4') {
+    ids = ['src-un-sdgs', 'src-eu-corner', 'src-photodentro'];
+  } else if (axisId === 'AXIS-2') {
+    ids = ['src-parliament', 'src-children-ombudsman', 'src-youth-parliament'];
+  } else if (axisId === 'AXIS-3') {
+    ids = ['src-parliament', 'src-youth-parliament', 'src-photodentro'];
+  } else {
+    ids = ['src-children-ombudsman', 'src-photodentro'];
+  }
+  return OFFICIAL_CIVIC_SOURCES.filter((s) => ids.includes(s.id));
+}

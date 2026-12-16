@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import { Check, Copy, Globe, Link2, Lock, Printer, Sparkles, X } from 'lucide-react';
 import type { AppLanguage, StudyStyle } from '../../types';
+import { getCivicLabsMeta } from '../../types/civicLabs';
 import { CIVIC_MODULES } from '../../data/modules';
 import { useLocalizedCrisisScenarios } from '../../data/crisisScenariosLoader';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
@@ -19,7 +20,7 @@ interface SmartLinkModalProps {
   language?: AppLanguage;
 }
 
-type TargetType = 'module' | 'scenario';
+type TargetType = 'module' | 'scenario' | 'lab';
 
 export function SmartLinkModal({
   isOpen,
@@ -32,6 +33,7 @@ export function SmartLinkModal({
   const t = getUIStrings(lang).smartLink;
   const styleMeta = useMemo(() => getStudyStyleMeta(lang), [lang]);
   const { scenarios: scenarioOptions } = useLocalizedCrisisScenarios(lang);
+  const labOptions = useMemo(() => getCivicLabsMeta(lang), [lang]);
 
   const [targetType, setTargetType] = useState<TargetType>(
     initialScenarioId ? 'scenario' : 'module'
@@ -42,6 +44,7 @@ export function SmartLinkModal({
   const [selectedScenarioId, setSelectedScenarioId] = useState<string>(
     initialScenarioId || scenarioOptions[0].id
   );
+  const [selectedLabId, setSelectedLabId] = useState<string>(labOptions[0].id);
   const [studyStyle, setStudyStyle] = useState<StudyStyle>('standard');
   const [targetLang, setTargetLang] = useState<AppLanguage>(lang);
   const [locked, setLocked] = useState(false);
@@ -88,6 +91,16 @@ export function SmartLinkModal({
         teacherNote: trimmedNote || undefined,
       });
     }
+    if (targetType === 'lab') {
+      return buildSmartLinkUrl({
+        view: 'crisis-sim',
+        labId: selectedLabId,
+        style: studyStyle,
+        language: targetLang,
+        locked: locked || undefined,
+        teacherNote: trimmedNote || undefined,
+      });
+    }
     return buildSmartLinkUrl({
       view: 'module-view',
       moduleId: selectedModuleId,
@@ -113,10 +126,13 @@ export function SmartLinkModal({
 
   const selectedMeta = styleMeta[studyStyle];
   const selectedScenarioObj = scenarioOptions.find((s) => s.id === selectedScenarioId);
+  const selectedLabObj = labOptions.find((l) => l.id === selectedLabId);
   const selectedTargetTitle =
     targetType === 'module'
       ? CIVIC_MODULES.find((m) => m.id === selectedModuleId)?.title || ''
-      : selectedScenarioObj?.title || '';
+      : targetType === 'scenario'
+        ? selectedScenarioObj?.title || ''
+        : selectedLabObj?.title || '';
 
   const handleCopy = async () => {
     try {
@@ -174,7 +190,7 @@ export function SmartLinkModal({
           {/* Target Type Toggle */}
           <div>
             <div className="mb-1.5 text-xs font-extrabold text-slate-700">{t.step1}</div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
                 onClick={() => setTargetType('module')}
@@ -197,6 +213,17 @@ export function SmartLinkModal({
               >
                 {t.targetScenario}
               </button>
+              <button
+                type="button"
+                onClick={() => setTargetType('lab')}
+                className={`rounded-xl border px-3 py-2 text-xs font-bold transition ${
+                  targetType === 'lab'
+                    ? 'border-sky-500 bg-sky-50 text-[#0f2b5c] ring-2 ring-sky-500/20 dark:bg-sky-950/50 dark:text-sky-200'
+                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                }`}
+              >
+                {lang === 'en' ? 'Civic Lab (4)' : 'Εργαστήριο (4)'}
+              </button>
             </div>
           </div>
 
@@ -206,7 +233,13 @@ export function SmartLinkModal({
               htmlFor="smartlink-target-select"
               className="mb-1.5 block text-xs font-extrabold text-slate-700"
             >
-              {targetType === 'module' ? t.selectModule : t.selectScenario}
+              {targetType === 'module'
+                ? t.selectModule
+                : targetType === 'scenario'
+                  ? t.selectScenario
+                  : lang === 'en'
+                    ? 'Select Civic Lab'
+                    : 'Επιλογή Εργαστηρίου Πολίτη'}
             </label>
             {targetType === 'module' ? (
               <select
@@ -221,7 +254,7 @@ export function SmartLinkModal({
                   </option>
                 ))}
               </select>
-            ) : (
+            ) : targetType === 'scenario' ? (
               <select
                 id="smartlink-target-select"
                 value={selectedScenarioId}
@@ -231,6 +264,19 @@ export function SmartLinkModal({
                 {scenarioOptions.map((sc, idx) => (
                   <option key={sc.id} value={sc.id}>
                     {t.scenarioOption(idx, sc.title)}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <select
+                id="smartlink-target-select"
+                value={selectedLabId}
+                onChange={(e) => setSelectedLabId(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-900 focus:border-sky-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              >
+                {labOptions.map((lab, idx) => (
+                  <option key={lab.id} value={lab.id}>
+                    {`${idx + 1}. ${lab.icon} ${lab.title}`}
                   </option>
                 ))}
               </select>

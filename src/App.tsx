@@ -85,6 +85,9 @@ export function App() {
   const [secondLookOpen, setSecondLookOpen] = useState(false);
   const [scannerOpen, setScannerOpen] = useState(false);
   const [projectorOpen, setProjectorOpen] = useState(false);
+  const [projectorFocusModuleIds, setProjectorFocusModuleIds] = useState<string[] | undefined>(
+    undefined
+  );
   const [standardsOpen, setStandardsOpen] = useState(false);
   const [initialScenarioId, setInitialScenarioId] = useState<string | null>(null);
   const [activeSimHubTab, setActiveSimHubTab] = useState<SimHubTabId>('scenarios');
@@ -113,8 +116,12 @@ export function App() {
     }
     if (link.locked) setIsStyleLocked(true);
     if (link.teacherNote) setTeacherNoteBanner(link.teacherNote);
-    if (link.scenarioId) {
+    if (link.labId) {
+      setActiveSimHubTab(link.labId as SimHubTabId);
+      setCurrentView('crisis-sim');
+    } else if (link.scenarioId) {
       setInitialScenarioId(link.scenarioId);
+      setActiveSimHubTab('scenarios');
       setCurrentView('crisis-sim');
     } else if (link.moduleId) {
       setSelectedModuleId(link.moduleId);
@@ -380,6 +387,7 @@ export function App() {
                 module={mod}
                 progress={progress}
                 studyStyle={settings.studyStyle ?? 'standard'}
+                language={lang}
                 onBack={() => setCurrentView('modules')}
                 onStepAdvance={handleStepAdvance}
                 onCompleteModule={handleCompleteModule}
@@ -388,11 +396,29 @@ export function App() {
                   handleUpdateSettings(getStyleAccessibilityPatch('clear'))
                 }
                 onOpenSolon={() => setSolonOpen(true)}
+                onOpenScenario={(scenarioId) => {
+                  setInitialScenarioId(scenarioId);
+                  setActiveSimHubTab('scenarios');
+                  setCurrentView('crisis-sim');
+                }}
+                onOpenCivicLab={(labId) => {
+                  setActiveSimHubTab(labId);
+                  setCurrentView('crisis-sim');
+                }}
               />
             ) : null;
           })()}
 
-          {currentView === 'exercises' && <ExerciseArenaView onEarnXP={handleEarnXP} language={lang} />}
+          {currentView === 'exercises' && (
+            <ExerciseArenaView
+              onEarnXP={handleEarnXP}
+              onRecordWrong={handleRecordWrongQuestion}
+              missedQuestionIds={progress.missedQuestionIds ?? []}
+              dueSecondLookCount={dueSecondLookCount}
+              onOpenSecondLook={() => setSecondLookOpen(true)}
+              language={lang}
+            />
+          )}
 
           {currentView === 'crisis-sim' && (
             <CivicSimulationsHub
@@ -441,7 +467,10 @@ export function App() {
                 setQuestionsOpen(true);
               }}
               onOpenCertificate={() => setCertOpen(true)}
-              onOpenProjector={() => setProjectorOpen(true)}
+              onOpenProjector={() => {
+                setProjectorFocusModuleIds(undefined);
+                setProjectorOpen(true);
+              }}
               onOpenScanner={() => setScannerOpen(true)}
               onOpenSmartLink={() => {
                 setSmartLinkModuleId(null);
@@ -530,14 +559,23 @@ export function App() {
               setSmartLinkModuleId(modId);
               setSmartLinkOpen(true);
             }}
+            onOpenProjectorForModules={(modIds) => {
+              setScannerOpen(false);
+              setProjectorFocusModuleIds(modIds);
+              setProjectorOpen(true);
+            }}
           />
         )}
         {projectorOpen && (
           <ClassroomProjectorModal
             isOpen={projectorOpen}
-            onClose={() => setProjectorOpen(false)}
+            onClose={() => {
+              setProjectorOpen(false);
+              setProjectorFocusModuleIds(undefined);
+            }}
             studyStyle={settings.studyStyle ?? 'standard'}
             language={lang}
+            focusModuleIds={projectorFocusModuleIds}
           />
         )}
         {standardsOpen && (

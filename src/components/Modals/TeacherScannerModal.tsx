@@ -12,6 +12,7 @@ import {
   FileCode2,
   FileText,
   HelpCircle,
+  Presentation,
   Printer,
   QrCode,
   ShieldCheck,
@@ -24,6 +25,7 @@ import {
 } from 'lucide-react';
 import type { Html5Qrcode } from 'html5-qrcode';
 import type { AppLanguage, StudyStyle } from '../../types';
+import { getCivicLabsMeta } from '../../types/civicLabs';
 import { useLocalizedCrisisScenarios } from '../../data/crisisScenariosLoader';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { getStudyStyleMeta, normalizeLang } from '../../services/i18n';
@@ -42,6 +44,7 @@ interface TeacherScannerModalProps {
   isOpen: boolean;
   onClose: () => void;
   onOpenSmartLinkForModule?: (moduleId: string) => void;
+  onOpenProjectorForModules?: (moduleIds: string[]) => void;
   language?: AppLanguage;
 }
 
@@ -84,6 +87,7 @@ export function TeacherScannerModal({
   isOpen,
   onClose,
   onOpenSmartLinkForModule,
+  onOpenProjectorForModules,
   language = 'el',
 }: TeacherScannerModalProps) {
   const lang = normalizeLang(language);
@@ -292,9 +296,14 @@ export function TeacherScannerModal({
   };
 
   const summary = useMemo(() => aggregateClassPasses(passes), [passes]);
+  const civicLabsMeta = useMemo(() => getCivicLabsMeta(lang), [lang]);
   const totalScenarioCompletions = useMemo(
     () => Object.values(summary.scenarioCompletions).reduce((acc, count) => acc + count, 0),
     [summary.scenarioCompletions]
+  );
+  const totalLabCompletions = useMemo(
+    () => Object.values(summary.labCompletions).reduce((acc, count) => acc + count, 0),
+    [summary.labCompletions]
   );
 
   const downloadTextFile = (content: string, filename: string, mimeType: string) => {
@@ -780,6 +789,59 @@ export function TeacherScannerModal({
               </div>
             </section>
 
+            {/* 4 Interactive Civic Labs Completions */}
+            <section className="rounded-2xl border border-indigo-200 bg-indigo-50/40 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="flex items-center gap-2 text-sm font-extrabold text-slate-900">
+                  <Sparkles className="h-4 w-4 shrink-0 text-indigo-600" />
+                  <span>
+                    {isEn
+                      ? 'Interactive Civic Labs (4)'
+                      : 'Διαδραστικά Εργαστήρια Πολίτη (4)'}
+                  </span>
+                </h3>
+                <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-[11px] font-black text-indigo-900">
+                  {totalLabCompletions} {isEn ? 'completed' : 'ολοκληρώσεις'}
+                </span>
+              </div>
+              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                {civicLabsMeta.map((lab) => {
+                  const earnedCount = summary.labCompletions[lab.id] ?? 0;
+                  const pct =
+                    summary.studentCount > 0
+                      ? Math.round((earnedCount / summary.studentCount) * 100)
+                      : 0;
+                  return (
+                    <div
+                      key={lab.id}
+                      className="flex items-center gap-2.5 rounded-xl border border-indigo-200/70 bg-white p-2.5"
+                    >
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-sm text-white">
+                        {lab.icon}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2 text-[11px] font-extrabold text-slate-900">
+                          <span className="truncate">{lab.title}</span>
+                          <span className="shrink-0 text-indigo-700">
+                            {earnedCount}/{summary.studentCount} ({pct}%)
+                          </span>
+                        </div>
+                        <div className="truncate text-[10px] font-semibold text-slate-500">
+                          {lab.trophyTitle}
+                        </div>
+                        <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                          <div
+                            className="h-full rounded-full bg-indigo-500 transition-all"
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+
             {/* Top 3 Weakest Modules */}
             <section className="rounded-2xl border border-amber-200 bg-amber-50/50 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -791,9 +853,27 @@ export function TeacherScannerModal({
                       : 'Top 3 Σημεία που Δυσκόλεψαν την Τάξη'}
                   </span>
                 </h3>
-                <span className="text-[11px] font-semibold text-slate-500">
-                  {isEn ? 'Review priority' : 'Προτεραιότητα επανάληψης'}
-                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[11px] font-semibold text-slate-500">
+                    {isEn ? 'Review priority' : 'Προτεραιότητα επανάληψης'}
+                  </span>
+                  {onOpenProjectorForModules && summary.weakestModules.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onOpenProjectorForModules(
+                          summary.weakestModules.map((m) => m.moduleId)
+                        )
+                      }
+                      className="no-print inline-flex items-center gap-1.5 rounded-xl bg-amber-600 px-3 py-1.5 text-[11px] font-extrabold text-white shadow-sm hover:bg-amber-700"
+                    >
+                      <Presentation className="h-3.5 w-3.5" />
+                      <span>
+                        {isEn ? 'Project Weak Units Quiz' : 'Προβολή στην Τάξη (Quiz)'}
+                      </span>
+                    </button>
+                  )}
+                </div>
               </div>
 
               {summary.weakestModules.length === 0 ? (

@@ -7,9 +7,17 @@ import { shuffleArray, shuffleQuizOptions } from '../../utils/shuffle';
 import { soundService } from '../../services/soundService';
 import { useSpeech } from '../../services/speechService';
 
-type Scope = 'all' | 'term1' | 'term2';
+type Scope = 'all' | 'term1' | 'term2' | 'weak';
 
-export function InfiniteExerciseGenerator({ onEarnXP }: { onEarnXP: (xp: number) => void }) {
+export function InfiniteExerciseGenerator({
+  onEarnXP,
+  onRecordWrong,
+  missedQuestionIds = [],
+}: {
+  onEarnXP: (xp: number) => void;
+  onRecordWrong?: (questionId: string) => void;
+  missedQuestionIds?: string[];
+}) {
   const [scope, setScope] = useState<Scope>('all');
   const [questionCount, setQuestionCount] = useState<10 | 15 | 20>(10);
   const [timedMode, setTimedMode] = useState(false);
@@ -31,23 +39,43 @@ export function InfiniteExerciseGenerator({ onEarnXP }: { onEarnXP: (xp: number)
       return bank.map((q) => ({ ...q, moduleTitle: m.title }));
     });
 
-    return shuffleArray(pool)
+    const missedSet = new Set(missedQuestionIds);
+    const orderedPool =
+      scope === 'weak' && missedSet.size > 0
+        ? [
+            ...shuffleArray(pool.filter((q) => missedSet.has(q.id))),
+            ...shuffleArray(pool.filter((q) => !missedSet.has(q.id))),
+          ]
+        : shuffleArray(pool);
+
+    return orderedPool
       .slice(0, questionCount)
       .map((q) => {
         const shuffled = shuffleQuizOptions(q.options, q.correctIndex);
         return { ...q, options: shuffled.options, correctIndex: shuffled.correctIndex };
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scope, questionCount, seed]);
+  }, [scope, questionCount, seed, missedQuestionIds]);
+
+  const recordWrongAnswers = () => {
+    if (!onRecordWrong) return;
+    for (const q of questions) {
+      if (answers[q.id] !== q.correctIndex) {
+        onRecordWrong(q.id);
+      }
+    }
+  };
 
   useEffect(() => {
     if (!timedMode || submitted) return;
     if (secondsLeft <= 0) {
       setSubmitted(true);
+      recordWrongAnswers();
       return;
     }
     const t = setTimeout(() => setSecondsLeft((s) => s - 1), 1000);
     return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [timedMode, submitted, secondsLeft]);
 
   const correctCount = questions.filter((q) => answers[q.id] === q.correctIndex).length;
@@ -56,6 +84,7 @@ export function InfiniteExerciseGenerator({ onEarnXP }: { onEarnXP: (xp: number)
 
   const handleSubmit = () => {
     setSubmitted(true);
+    recordWrongAnswers();
     const xp = correctCount * 6;
     if (xp > 0) onEarnXP(xp);
     if (gradeOutOf20 >= 10) {
@@ -113,6 +142,11 @@ export function InfiniteExerciseGenerator({ onEarnXP }: { onEarnXP: (xp: number)
           <option value="all">Όλη η Ύλη (12 Ενότητες)</option>
           <option value="term1">Α΄ Τετράμηνο (Άξονες 1–2)</option>
           <option value="term2">Β΄ Τετράμηνο (Άξονες 3–4)</option>
+          {missedQuestionIds.length > 0 && (
+            <option value="weak">
+              🎯 Αδύναμα Σημεία μου ({missedQuestionIds.length} καταγεγραμμένα λάθη)
+            </option>
+          )}
         </select>
 
         <div className="flex flex-wrap items-center gap-1.5">

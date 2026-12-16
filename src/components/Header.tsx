@@ -550,8 +550,8 @@ export function Header({
                 onClick={() => onNavigate(id)}
                 className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3 py-2 text-xs font-bold transition xl:px-4 xl:text-sm ${
                   active
-                    ? 'bg-white text-[#0369a1] shadow-sm dark:bg-[#0f172a] dark:text-sky-300'
-                    : 'text-sky-100 hover:bg-white/15 hover:text-white'
+                    ? 'bg-gradient-to-b from-white to-sky-50 text-[#0369a1] shadow-[inset_0_1.5px_0_rgba(255,255,255,1),inset_0_-2px_0_rgba(2,132,199,0.18),0_6px_16px_-4px_rgba(2,132,199,0.45)] dark:from-slate-800 dark:to-slate-900 dark:text-sky-300'
+                    : 'text-sky-100 hover:bg-white/15 hover:text-white hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]'
                 }`}
               >
                 <Icon className="h-4 w-4 shrink-0" />

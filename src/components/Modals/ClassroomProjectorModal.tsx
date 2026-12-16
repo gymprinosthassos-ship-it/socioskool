@@ -30,6 +30,7 @@ interface ClassroomProjectorModalProps {
   onClose: () => void;
   studyStyle?: StudyStyle;
   language?: AppLanguage;
+  focusModuleIds?: string[];
 }
 
 type ProjectorTab = 'dilemma' | 'quiz-race';
@@ -104,7 +105,10 @@ function createTeams(count: number): TeamState[] {
   }));
 }
 
-function buildShuffledQuestionDeck(lang: AppLanguage): ShuffledQuizItem[] {
+function buildShuffledQuestionDeck(
+  lang: AppLanguage,
+  focusModuleIds?: string[]
+): ShuffledQuizItem[] {
   if (lang === 'en') {
     return shuffleArray(PROJECTOR_QUIZ_EN).map((q) => {
       const shuffled = shuffleQuizOptions(q.options, q.correctIndex);
@@ -122,8 +126,14 @@ function buildShuffledQuestionDeck(lang: AppLanguage): ShuffledQuizItem[] {
 
   const seenQuestions = new Set<string>();
   const rawPool: ShuffledQuizItem[] = [];
+  const focusSet =
+    focusModuleIds && focusModuleIds.length > 0 ? new Set(focusModuleIds) : null;
+  const sourceModules = focusSet
+    ? CIVIC_MODULES.filter((m) => focusSet.has(m.id))
+    : CIVIC_MODULES;
+  const effectiveModules = sourceModules.length > 0 ? sourceModules : CIVIC_MODULES;
 
-  for (const mod of CIVIC_MODULES) {
+  for (const mod of effectiveModules) {
     for (const q of mod.quiz) {
       const key = q.question.trim().toLowerCase();
       if (!seenQuestions.has(key)) {
@@ -174,6 +184,7 @@ export function ClassroomProjectorModal({
   onClose,
   studyStyle = 'standard',
   language = 'el',
+  focusModuleIds,
 }: ClassroomProjectorModalProps) {
   const lang = normalizeLang(language);
   const isEn = lang === 'en';
@@ -182,7 +193,10 @@ export function ClassroomProjectorModal({
   const dialogRef = useRef<HTMLDivElement>(null);
   useFocusTrap(dialogRef, isOpen, onClose);
 
-  const [activeTab, setActiveTab] = useState<ProjectorTab>('dilemma');
+  const [activeFocusIds, setActiveFocusIds] = useState<string[] | undefined>(focusModuleIds);
+  const [activeTab, setActiveTab] = useState<ProjectorTab>(
+    focusModuleIds && focusModuleIds.length > 0 ? 'quiz-race' : 'dilemma'
+  );
 
   // --- Tab 1: Dilemma & Plot Twist state ---
   const [selectedDilemmaId, setSelectedDilemmaId] = useState(() => getProjectorDilemmas('el')[0].id);
@@ -201,7 +215,9 @@ export function ClassroomProjectorModal({
   const [teamCount, setTeamCount] = useState<number>(2);
   const [teams, setTeams] = useState<TeamState[]>(() => createTeams(2));
   const [activeTeamIndex, setActiveTeamIndex] = useState<number>(0);
-  const [deck, setDeck] = useState<ShuffledQuizItem[]>(() => buildShuffledQuestionDeck(lang));
+  const [deck, setDeck] = useState<ShuffledQuizItem[]>(() =>
+    buildShuffledQuestionDeck(lang, focusModuleIds)
+  );
   const [questionIdx, setQuestionIdx] = useState<number>(0);
   const [selectedAnswerIdx, setSelectedAnswerIdx] = useState<number | null>(null);
   const [activeShield, setActiveShield] = useState<boolean>(false);
@@ -211,14 +227,22 @@ export function ClassroomProjectorModal({
   const [lastTurnFeedback, setLastTurnFeedback] = useState<TurnFeedback | null>(null);
 
   useEffect(() => {
-    setDeck(buildShuffledQuestionDeck(lang));
+    if (!isOpen) return;
+    setActiveFocusIds(focusModuleIds);
+    if (focusModuleIds && focusModuleIds.length > 0) {
+      setActiveTab('quiz-race');
+    }
+  }, [isOpen, focusModuleIds]);
+
+  useEffect(() => {
+    setDeck(buildShuffledQuestionDeck(lang, activeFocusIds));
     setQuestionIdx(0);
     setSelectedAnswerIdx(null);
     setActiveShield(false);
     setActiveDouble(false);
     setRaceSecondsLeft(20);
     setLastTurnFeedback(null);
-  }, [lang]);
+  }, [lang, activeFocusIds]);
 
   const selectedDilemma = useMemo(
     () => dilemmas.find((d) => d.id === selectedDilemmaId) ?? dilemmas[0],
@@ -349,7 +373,7 @@ export function ClassroomProjectorModal({
 
   const handleResetRace = () => {
     setTeams(createTeams(teamCount));
-    setDeck(buildShuffledQuestionDeck(lang));
+    setDeck(buildShuffledQuestionDeck(lang, activeFocusIds));
     setQuestionIdx(0);
     setActiveTeamIndex(0);
     setSelectedAnswerIdx(null);
@@ -820,6 +844,20 @@ export function ClassroomProjectorModal({
         ) : (
           /* TAB 2: Team Quiz Race */
           <div className="space-y-6">
+            {activeFocusIds && activeFocusIds.length > 0 && !isEn && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-400/50 bg-amber-950/50 px-4 py-2.5 text-xs text-amber-100">
+                <span className="font-bold">
+                  🎯 Στοχευμένη Επανάληψη από Σαρωτή: {activeFocusIds.join(', ')}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setActiveFocusIds(undefined)}
+                  className="rounded-lg border border-amber-300/40 bg-amber-400/20 px-2.5 py-1 text-[11px] font-extrabold text-amber-100 hover:bg-amber-400/30"
+                >
+                  Επαναφορά σε Όλη την Ύλη
+                </button>
+              </div>
+            )}
             {/* Race Controls & Scoreboard */}
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-slate-800 bg-slate-900 p-4">
               <div className="flex flex-wrap items-center gap-2">

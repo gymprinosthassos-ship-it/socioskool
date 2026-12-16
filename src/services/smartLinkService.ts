@@ -107,7 +107,7 @@ export function parseSmartLinkFromUrl(search?: string): SmartLinkConfig | null {
 
   const params = new URLSearchParams(rawSearch.startsWith('?') ? rawSearch.slice(1) : rawSearch);
 
-  const trackedKeys = ['view', 'module', 'scenario', 'style', 'lang', 'lock', 'note'] as const;
+  const trackedKeys = ['view', 'module', 'scenario', 'lab', 'style', 'lang', 'lock', 'note'] as const;
   const hasAnyParam = trackedKeys.some((key) => {
     const val = params.get(key);
     return val !== null && val.trim() !== '';
@@ -120,6 +120,7 @@ export function parseSmartLinkFromUrl(search?: string): SmartLinkConfig | null {
 
   const moduleId = params.get('module')?.trim() || undefined;
   const scenarioId = params.get('scenario')?.trim() || undefined;
+  const labId = params.get('lab')?.trim() || undefined;
 
   const rawStyle = params.get('style')?.trim();
   const style: StudyStyle = STUDY_STYLE_ORDER.includes(rawStyle as StudyStyle)
@@ -140,6 +141,7 @@ export function parseSmartLinkFromUrl(search?: string): SmartLinkConfig | null {
   if (view) config.view = view;
   if (moduleId) config.moduleId = moduleId;
   if (scenarioId) config.scenarioId = scenarioId;
+  if (labId) config.labId = labId;
   if (language) config.language = language;
   if (locked) config.locked = true;
   if (teacherNote) config.teacherNote = teacherNote;
@@ -159,6 +161,7 @@ export function buildSmartLinkUrl(config: SmartLinkConfig, baseOrigin?: string):
   if (config.view) params.set('view', config.view);
   if (config.moduleId?.trim()) params.set('module', config.moduleId.trim());
   if (config.scenarioId?.trim()) params.set('scenario', config.scenarioId.trim());
+  if (config.labId?.trim()) params.set('lab', config.labId.trim());
   if (config.style) params.set('style', config.style);
   if (config.language === 'en' || config.language === 'el') {
     params.set('lang', config.language);

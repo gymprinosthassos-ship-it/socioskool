@@ -153,6 +153,7 @@ export interface SmartLinkConfig {
   view?: ViewMode;
   moduleId?: string;
   scenarioId?: string;
+  labId?: string;
   style: StudyStyle;
   language?: AppLanguage;
   locked?: boolean;
