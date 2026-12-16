@@ -236,14 +236,14 @@ export function evaluateCitizenArchetype(
       title: isEn ? 'Authoritarian Technocrat' : 'Αυταρχικός Τεχνοκράτης',
       badgeEmoji: '📷',
       newspaperHeadline: isEn
-        ? '"ZERO TOLERANCE" BY CAMERAS AND FINES — PRIVACY BACKLASH GROWS'
-        : '«ΜΗΔΕΝΙΚΗ ΑΝΟΧΗ» ΜΕ ΚΑΜΕΡΕΣ ΚΑΙ ΠΡΟΣΤΙΜΑ — ΑΝΤΙΔΡΑΣΕΙΣ ΓΙΑ ΤΗΝ ΙΔΙΩΤΙΚΟΤΗΤΑ',
+        ? '"ZERO TOLERANCE" & STRICT CONTROL — GROWING RIGHTS BACKLASH'
+        : '«ΜΗΔΕΝΙΚΗ ΑΝΟΧΗ» ΜΕ ΑΥΣΤΗΡΟ ΕΛΕΓΧΟ — ΑΝΤΙΔΡΑΣΕΙΣ ΓΙΑ ΤΑ ΔΙΚΑΙΩΜΑΤΑ',
       newspaperSubheadline: isEn
-        ? 'Disruptions dropped, but students and the Data Protection Authority warn of a climate of constant surveillance.'
-        : 'Ο θόρυβος στο προαύλιο μειώθηκε, αλλά μαθητές και Αρχή Προστασίας Δεδομένων προειδοποιούν για κλίμα διαρκούς επιτήρησης.',
+        ? 'Disruptions dropped, yet citizens and independent watchdogs warn against unchecked monitoring and eroded freedoms.'
+        : 'Οι εντάσεις περιορίστηκαν, όμως μαθητές και ανεξάρτητες αρχές προειδοποιούν για υπερβολικό έλεγχο και απώλεια ελευθεριών.',
       analysis: isEn
-        ? 'You prioritized strict control and technological monitoring above all else. You curbed immediate incidents, but underestimated GDPR safeguards, constitutional privacy rights, and a democratic culture of trust.'
-        : 'Έδωσες απόλυτη προτεραιότητα στον έλεγχο και στην τεχνολογική επιτήρηση. Απέφυγες άμεσα περιστατικά, όμως υποτίμησες το Άρθρο 9Α του Συντάγματος και τη δημοκρατική κουλτούρα εμπιστοσύνης.',
+        ? 'You prioritized strict control and enforcement above all else. You curbed immediate incidents, but underestimated constitutional safeguards, personal freedoms, and a democratic culture of trust.'
+        : 'Έδωσες απόλυτη προτεραιότητα στον έλεγχο και την επιβολή. Περιόρισες τα άμεσα περιστατικά, όμως υποτίμησες τις συνταγματικές εγγυήσεις και τη δημοκρατική κουλτούρα εμπιστοσύνης.',
       takeaways: isEn
         ? [
             'In a democracy, safety cannot erase the presumption of innocence or fundamental privacy.',
@@ -263,11 +263,11 @@ export function evaluateCitizenArchetype(
       title: isEn ? 'Rule-of-Law Defender' : 'Υπερασπιστής του Κράτους Δικαίου',
       badgeEmoji: '⚖️',
       newspaperHeadline: isEn
-        ? 'LANDMARK WIN FOR TRANSPARENCY: "NO" TO UNCHECKED SURVEILLANCE & ARBITRARY POWER'
-        : 'ΙΣΤΟΡΙΚΗ ΝΙΚΗ ΔΙΑΦΑΝΕΙΑΣ: «ΟΧΙ» ΣΤΗ ΒΙΟΜΕΤΡΙΚΗ ΕΠΙΤΗΡΗΣΗ ΑΝΗΛΙΚΩΝ',
+        ? 'LANDMARK WIN FOR TRANSPARENCY: FUNDAMENTAL RIGHTS & RULE OF LAW UPHELD'
+        : 'ΙΣΤΟΡΙΚΗ ΝΙΚΗ ΔΙΑΦΑΝΕΙΑΣ: ΥΠΕΡΑΣΠΙΣΗ ΔΙΚΑΙΩΜΑΤΩΝ & ΚΡΑΤΟΥΣ ΔΙΚΑΙΟΥ',
       newspaperSubheadline: isEn
-        ? 'The Council safeguarded personal data, due process, and democratic mediation in full respect of constitutional safeguards.'
-        : 'Το Σχολικό Συμβούλιο προστάτευσε τα προσωπικά δεδομένα και ενίσχυσε τη δημοκρατική διαμεσολάβηση με σεβασμό στο Σύνταγμα.',
+        ? 'The Council safeguarded fundamental rights, due process, and democratic dialogue in full respect of constitutional safeguards.'
+        : 'Το Συμβούλιο προστάτευσε τα θεμελιώδη δικαιώματα και ενίσχυσε τον δημοκρατικό διάλογο με πλήρη σεβασμό στο Σύνταγμα.',
       analysis: isEn
         ? 'You stood firm for constitutional safeguards, GDPR protections, presumption of innocence, and student participation — even under intense pressure for "quick and tough" shortcuts.'
         : 'Στάθηκες σταθερά υπέρ των συνταγματικών εγγυήσεων, του τεκμηρίου αθωότητας και της συμμετοχής των μαθητών, ακόμα κι όταν δέχτηκες πίεση για «γρήγορες και σκληρές» λύσεις.',
@@ -290,11 +290,11 @@ export function evaluateCitizenArchetype(
       title: isEn ? 'Pragmatic Economist' : 'Οικονομικός Πραγματιστής',
       badgeEmoji: '💶',
       newspaperHeadline: isEn
-        ? 'FULL COFFERS AND NEW EQUIPMENT — BUT AT WHAT CIVIC COST?'
-        : 'ΓΕΜΑΤΑ ΤΑΜΕΙΑ ΚΑΙ ΝΕΟ ΕΡΓΑΣΤΗΡΙΟ — ΑΛΛΑ ΜΕ ΤΙ ΑΝΤΑΛΛΑΓΜΑ;',
+        ? 'FULL COFFERS AND FISCAL DISCIPLINE — BUT AT WHAT CIVIC COST?'
+        : 'ΓΕΜΑΤΑ ΤΑΜΕΙΑ ΚΑΙ ΟΙΚΟΝΟΜΙΚΗ ΠΕΙΘΑΡΧΙΑ — ΑΛΛΑ ΜΕ ΤΙ ΚΟΙΝΩΝΙΚΟ ΚΟΣΤΟΣ;',
       newspaperSubheadline: isEn
-        ? 'The school secured funding and equipment, yet the Council split over private-vendor concessions and fundamental rights.'
-        : 'Το σχολείο εξασφάλισε πόρους και εξοπλισμό, όμως το Συμβούλιο διχάστηκε για τις παραχωρήσεις σε ιδιώτες και θεμελιώδη δικαιώματα.',
+        ? 'Public funds were preserved, yet the Council split over contested tradeoffs and fundamental rights safeguards.'
+        : 'Οι πόροι διαφυλάχθηκαν, όμως το Συμβούλιο διχάστηκε για τις παραχωρήσεις και την προστασία θεμελιωδών δικαιωμάτων.',
       analysis: isEn
         ? 'You protected the budget and chased practical funding, while sidelining institutional checks. You learned firsthand that "nothing is ever truly free."'
         : 'Προστάτευσες τον προϋπολογισμό και αναζήτησες πρακτικές χρηματοδοτήσεις, αφήνοντας όμως σε δεύτερη μοίρα τους θεσμικούς ελέγχους. Έμαθες στην πράξη τι σημαίνει «τίποτα δεν είναι δωρεάν».',
