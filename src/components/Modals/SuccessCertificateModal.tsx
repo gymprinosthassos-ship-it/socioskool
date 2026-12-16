@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { Award, Lock, Printer, Trophy, X } from 'lucide-react';
 import type { AppLanguage, StudentProgress } from '../../types';
+import { getCivicLabsMeta } from '../../types/civicLabs';
 import { CIVIC_MODULES } from '../../data/modules';
 import { useLocalizedCrisisScenarios } from '../../data/crisisScenariosLoader';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
@@ -36,6 +37,11 @@ export function SuccessCertificateModal({
   const totalModules = CIVIC_MODULES.length;
   const completedScenariosSet = new Set(progress.completedScenarios ?? []);
   const unlockedScenarios = scenarios.filter((s) => completedScenariosSet.has(s.id));
+  const labsMeta = getCivicLabsMeta(lang);
+  const completedLabsSet = new Set(progress.completedLabs ?? []);
+  const unlockedLabs = labsMeta.filter((lab) => completedLabsSet.has(lab.id));
+  const totalTrophiesCount = scenarios.length + labsMeta.length;
+  const unlockedTrophiesCount = unlockedScenarios.length + unlockedLabs.length;
   const isUnlocked =
     completedCount >= totalModules || unlockedScenarios.length >= scenarios.length;
 
@@ -168,20 +174,20 @@ export function SuccessCertificateModal({
             )}
           </p>
 
-          {/* Crisis Scenario Trophies & Skills Showcase */}
+          {/* Crisis Scenario & Civic Lab Trophies Showcase */}
           <div className="mx-auto mt-5 max-w-lg rounded-2xl border border-amber-200 bg-white/85 p-3.5 text-left shadow-sm">
             <div className="flex items-center justify-between gap-2 text-[11px] font-black uppercase tracking-wider text-amber-800">
               <span className="inline-flex items-center gap-1.5">
                 <Trophy className="h-3.5 w-3.5 text-amber-600" />
                 <span>
-                  {isEn ? 'Civic Crisis Trophies Earned' : 'Κατακτημένα Τρόπαια Σεναρίων Κρίσης'}
+                  {isEn ? 'Civic Trophies & Lab Honors' : 'Κατακτημένα Τρόπαια Κρίσης & Εργαστηρίων'}
                 </span>
               </span>
               <span>
-                {unlockedScenarios.length}/{scenarios.length}
+                {unlockedTrophiesCount}/{totalTrophiesCount}
               </span>
             </div>
-            {unlockedScenarios.length > 0 ? (
+            {unlockedTrophiesCount > 0 ? (
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {unlockedScenarios.map((sc) => (
                   <span
@@ -192,12 +198,21 @@ export function SuccessCertificateModal({
                     <span>{sc.trophy.title}</span>
                   </span>
                 ))}
+                {unlockedLabs.map((lab) => (
+                  <span
+                    key={lab.id}
+                    className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-extrabold text-emerald-900"
+                  >
+                    <span>{lab.icon}</span>
+                    <span>{lab.trophyTitle}</span>
+                  </span>
+                ))}
               </div>
             ) : (
               <p className="mt-1.5 text-[11px] text-slate-500">
                 {isEn
-                  ? 'Play the 5-turn Crisis Simulator scenarios to earn civic trophies and skills.'
-                  : 'Ολοκλήρωσε τα σενάρια 5 γύρων στον Προσομοιωτή Κρίσης για να προστεθούν τα τρόπαια δεξιοτήτων σου εδώ.'}
+                  ? 'Play the 5-turn Crisis Scenarios & Interactive Labs to earn civic trophies and skills.'
+                  : 'Ολοκλήρωσε τα σενάρια κρίσης και τα διαδραστικά εργαστήρια για να προστεθούν τα τρόπαια σου εδώ.'}
               </p>
             )}
           </div>

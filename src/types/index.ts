@@ -193,6 +193,7 @@ export interface StudentProgress {
   unlockedBadges: string[];
   teacherQuestions: TeacherQuestion[];
   completedScenarios?: string[];
+  completedLabs?: string[];
   missedQuestionIds?: string[];
   pilotRuns?: PilotRunRecord[];
   profile: StudentProfile;

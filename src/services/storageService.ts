@@ -14,6 +14,7 @@ export const DEFAULT_PROGRESS: StudentProgress = {
   unlockedBadges: [],
   teacherQuestions: [],
   completedScenarios: [],
+  completedLabs: [],
   missedQuestionIds: [],
   pilotRuns: [],
   profile: {
@@ -49,6 +50,7 @@ export function loadProgress(): StudentProgress {
       ...parsed,
       teacherQuestions: Array.isArray(parsed.teacherQuestions) ? parsed.teacherQuestions : [],
       completedScenarios: Array.isArray(parsed.completedScenarios) ? parsed.completedScenarios : [],
+      completedLabs: Array.isArray(parsed.completedLabs) ? parsed.completedLabs : [],
       missedQuestionIds: Array.isArray(parsed.missedQuestionIds) ? parsed.missedQuestionIds : [],
       pilotRuns: Array.isArray(parsed.pilotRuns) ? parsed.pilotRuns : [],
       profile: {
@@ -206,6 +208,9 @@ export function importBackupJSON(raw: string): {
         : [],
       completedScenarios: Array.isArray(parsed.progress.completedScenarios)
         ? parsed.progress.completedScenarios
+        : [],
+      completedLabs: Array.isArray(parsed.progress.completedLabs)
+        ? parsed.progress.completedLabs
         : [],
       missedQuestionIds: Array.isArray(parsed.progress.missedQuestionIds)
         ? parsed.progress.missedQuestionIds

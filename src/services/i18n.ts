@@ -282,7 +282,7 @@ const EL_STRINGS: UIStrings = {
   },
   nav: {
     modules: { label: 'Ενότητες', shortLabel: 'Ενότητες', mobileLabel: 'Ενότητες' },
-    crisisSim: { label: 'Προσομοιωτής Κρίσης', shortLabel: 'Κρίση', mobileLabel: 'Κρίση' },
+    crisisSim: { label: 'Εργαστήρια & Κρίσεις', shortLabel: 'Εργαστήρια', mobileLabel: 'Εργαστήρια' },
     exercises: { label: 'Επανάληψη & Διαγώνισμα', shortLabel: 'Επανάληψη', mobileLabel: 'Επανάληψη' },
     textbooks: { label: 'Βιβλία & Πηγές', shortLabel: 'Βιβλία', mobileLabel: 'Βιβλία' },
     learningPath: { label: 'Πορεία', shortLabel: 'Πορεία', mobileLabel: 'Πορεία' },
@@ -327,9 +327,9 @@ const EL_STRINGS: UIStrings = {
     creatorSubtitle: 'Ψηφιακό Εργαστήριο Κοινωνικής & Πολιτικής Αγωγής',
   },
   browser: {
-    crisisBadge: (doneCount) => `ΝΕΟ • 10 ΣΕΝΑΡΙΑ ΚΡΙΣΗΣ 5 ΓΥΡΩΝ (${doneCount}/10 ΤΡΟΠΑΙΑ)`,
-    crisisHeadline: 'Κοινωνία • Σύνταγμα • Δικαιώματα • Ε.Ε., ΟΗΕ & Κλίμα — Ξεκλείδωσε 10 Τρόπαια!',
-    crisisStartBtn: 'Ξεκίνα την Προσομοίωση',
+    crisisBadge: (doneCount) => `ΝΕΟ • 10 ΣΕΝΑΡΙΑ + 4 ΔΙΑΔΡΑΣΤΙΚΑ ΕΡΓΑΣΤΗΡΙΑ (${doneCount}/10 ΣΕΝΑΡΙΑ)`,
+    crisisHeadline: 'Έχω Δικαίωμα; • Fact-Check Ροής • Πίτα του Δήμου • Δικαστής + 10 Σενάρια Κρίσης!',
+    crisisStartBtn: 'Άνοιξε τα Εργαστήρια',
     enNoticeTitle: '',
     enNoticeBody: '',
     searchPlaceholder: 'Αναζήτηση ενότητας, κεφαλαίου ή έννοιας (π.χ. Σύνταγμα, ΕΕ, ΟΗΕ)...',
@@ -483,7 +483,7 @@ const EN_STRINGS: UIStrings = {
   },
   nav: {
     modules: { label: 'Units', shortLabel: 'Units', mobileLabel: 'Units' },
-    crisisSim: { label: 'Crisis Simulator', shortLabel: 'Crisis', mobileLabel: 'Crisis' },
+    crisisSim: { label: 'Civic Labs & Crises', shortLabel: 'Labs', mobileLabel: 'Labs' },
     exercises: { label: 'Practice & Exam', shortLabel: 'Practice', mobileLabel: 'Practice' },
     textbooks: { label: 'Books & Sources', shortLabel: 'Books', mobileLabel: 'Books' },
     learningPath: { label: 'My Path', shortLabel: 'Path', mobileLabel: 'Path' },
@@ -528,9 +528,9 @@ const EN_STRINGS: UIStrings = {
     creatorSubtitle: 'Digital Citizenship & Civic Education Lab',
   },
   browser: {
-    crisisBadge: (doneCount) => `NEW • 10 FIVE-TURN CRISIS SCENARIOS (${doneCount}/10 TROPHIES)`,
-    crisisHeadline: 'Society • Constitution • Rights • EU, UN & Climate — Unlock 10 Trophies!',
-    crisisStartBtn: 'Launch Simulator',
+    crisisBadge: (doneCount) => `NEW • 10 SCENARIOS + 4 INTERACTIVE CIVIC LABS (${doneCount}/10 SCENARIOS)`,
+    crisisHeadline: 'Do I Have a Right? • NewsFeed Fact-Check • Municipal Pie • Classroom Judge + 10 Scenarios!',
+    crisisStartBtn: 'Open Civic Labs',
     enNoticeTitle: 'Greek National Curriculum Pack (el-GR)',
     enNoticeBody:
       'The 12 textbook units below follow the Greek National Civics Curriculum (el-GR). Full English international experiences are ready in Crisis Simulator, Classroom Projector, SmartLink UDL, Standards Sheet, and Teacher QR Diagnostics.',

@@ -2,6 +2,8 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { App as CapApp } from '@capacitor/app';
 import { Sparkles, VolumeX, X } from 'lucide-react';
 import type { AccessibilitySettings, PilotRunRecord, StudentProgress, ViewMode } from './types';
+import type { CivicLabId } from './types/civicLabs';
+import type { SimHubTabId } from './components/CivicLabs/CivicSimulationsHub';
 import {
   addTeacherQuestion,
   applyAccessibilityToDOM,
@@ -41,9 +43,9 @@ const TextbookReaderView = lazy(() =>
 const LearningPathView = lazy(() =>
   import('./components/LearningPathView').then((m) => ({ default: m.LearningPathView }))
 );
-const CrisisSimulatorView = lazy(() =>
-  import('./components/CrisisSim/CrisisSimulatorView').then((m) => ({
-    default: m.CrisisSimulatorView,
+const CivicSimulationsHub = lazy(() =>
+  import('./components/CivicLabs/CivicSimulationsHub').then((m) => ({
+    default: m.CivicSimulationsHub,
   }))
 );
 const SmartLinkModal = lazy(() =>
@@ -85,6 +87,7 @@ export function App() {
   const [projectorOpen, setProjectorOpen] = useState(false);
   const [standardsOpen, setStandardsOpen] = useState(false);
   const [initialScenarioId, setInitialScenarioId] = useState<string | null>(null);
+  const [activeSimHubTab, setActiveSimHubTab] = useState<SimHubTabId>('scenarios');
   const [isStyleLocked, setIsStyleLocked] = useState(false);
   const [teacherNoteBanner, setTeacherNoteBanner] = useState<string | null>(null);
   const [dueSecondLookCount, setDueSecondLookCount] = useState<number>(() => getSecondLookStats().dueCount);
@@ -245,6 +248,19 @@ export function App() {
     });
   };
 
+  const handleCompleteLab = (labId: CivicLabId) => {
+    setProgress((prev) => {
+      const prevList = prev.completedLabs ?? [];
+      if (prevList.includes(labId)) return prev;
+      const updated: StudentProgress = {
+        ...prev,
+        completedLabs: [...prevList, labId],
+      };
+      saveProgress(updated);
+      return updated;
+    });
+  };
+
   const handleRecordPilotRun = (record: PilotRunRecord) => {
     setProgress((prev) => {
       const prevRuns = prev.pilotRuns ?? [];
@@ -379,14 +395,17 @@ export function App() {
           {currentView === 'exercises' && <ExerciseArenaView onEarnXP={handleEarnXP} language={lang} />}
 
           {currentView === 'crisis-sim' && (
-            <CrisisSimulatorView
+            <CivicSimulationsHub
               onEarnXP={handleEarnXP}
               onNavigate={setCurrentView}
               initialScenarioId={initialScenarioId}
+              initialTab={activeSimHubTab}
               studyStyle={settings.studyStyle ?? 'standard'}
               language={lang}
               completedScenarioIds={progress.completedScenarios ?? []}
+              completedLabIds={progress.completedLabs ?? []}
               onCompleteScenario={handleCompleteScenario}
+              onCompleteLab={handleCompleteLab}
               onRecordPilotRun={handleRecordPilotRun}
             />
           )}
@@ -402,9 +421,17 @@ export function App() {
                 setSelectedModuleId(modId);
                 setCurrentView('module-view');
               }}
-              onOpenCrisisSim={() => setCurrentView('crisis-sim')}
+              onOpenCrisisSim={() => {
+                setActiveSimHubTab('scenarios');
+                setCurrentView('crisis-sim');
+              }}
               onOpenCrisisScenario={(scenarioId) => {
                 setInitialScenarioId(scenarioId);
+                setActiveSimHubTab('scenarios');
+                setCurrentView('crisis-sim');
+              }}
+              onOpenCivicLab={(labId) => {
+                setActiveSimHubTab(labId);
                 setCurrentView('crisis-sim');
               }}
               onOpenSecondLook={() => setSecondLookOpen(true)}

@@ -1,5 +1,6 @@
 import { ArrowRight, Award, BookOpen, CheckCircle2, Compass, FileCheck2, HelpCircle, Link2, Lock, Monitor, QrCode, Repeat, RotateCcw, ShieldAlert, Sparkles, Trophy } from 'lucide-react';
 import type { AppLanguage, StudentProgress } from '../types';
+import { getCivicLabsMeta, type CivicLabId } from '../types/civicLabs';
 import { CIVIC_MODULES } from '../data/modules';
 import { CIVIC_AXES } from '../data/civicAxesData';
 import { useLocalizedCrisisScenarios } from '../data/crisisScenariosLoader';
@@ -13,6 +14,7 @@ interface LearningPathViewProps {
   onSelectModule: (moduleId: string) => void;
   onOpenCrisisSim?: () => void;
   onOpenCrisisScenario?: (scenarioId: string) => void;
+  onOpenCivicLab?: (labId: CivicLabId) => void;
   onOpenSecondLook?: () => void;
   onOpenHomeworkPass: () => void;
   onOpenTeacherQuestions: () => void;
@@ -31,6 +33,7 @@ export function LearningPathView({
   onSelectModule,
   onOpenCrisisSim,
   onOpenCrisisScenario,
+  onOpenCivicLab,
   onOpenSecondLook,
   onOpenHomeworkPass,
   onOpenTeacherQuestions,
@@ -49,6 +52,9 @@ export function LearningPathView({
   const completedScenariosSet = new Set(progress.completedScenarios ?? []);
   const { scenarios: crisisScenarios } = useLocalizedCrisisScenarios(lang);
   const unlockedScenarioCount = crisisScenarios.filter((s) => completedScenariosSet.has(s.id)).length;
+  const completedLabsSet = new Set(progress.completedLabs ?? []);
+  const labsMeta = getCivicLabsMeta(lang);
+  const unlockedLabsCount = labsMeta.filter((lab) => completedLabsSet.has(lab.id)).length;
   const completedCount = progress.completedModules.length;
   const percent = Math.round((completedCount / CIVIC_MODULES.length) * 100);
 
@@ -375,6 +381,94 @@ export function LearningPathView({
                       <span className="shrink-0">{ui.playToUnlockTrophy}</span>
                     </div>
                   )}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* 4 Interactive Civic Labs Trophy Cabinet */}
+      <div className="min-w-0 overflow-hidden rounded-3xl border border-emerald-200/80 bg-white p-4 sm:p-5 shadow-sm dark:border-emerald-900/40 dark:bg-slate-900">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="flex min-w-0 items-center gap-2 text-base font-extrabold text-slate-900 dark:text-white">
+            <Award className="h-5 w-5 text-emerald-600 shrink-0" />
+            <span>
+              {lang === 'en'
+                ? `Interactive Civic Lab Trophies (${unlockedLabsCount}/${labsMeta.length})`
+                : `Κατακτήσεις Ειδικών Εργαστηρίων (${unlockedLabsCount}/${labsMeta.length})`}
+            </span>
+          </h2>
+          <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-black text-emerald-900 dark:bg-emerald-950/70 dark:text-emerald-300">
+            🏅 {unlockedLabsCount}/{labsMeta.length}
+          </span>
+        </div>
+
+        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {labsMeta.map((lab) => {
+            const unlocked = completedLabsSet.has(lab.id);
+            return (
+              <button
+                key={lab.id}
+                type="button"
+                onClick={() =>
+                  onOpenCivicLab ? onOpenCivicLab(lab.id) : onOpenCrisisSim?.()
+                }
+                className={`flex w-full min-w-0 flex-col justify-between gap-2.5 overflow-hidden rounded-2xl border-2 p-3.5 sm:p-4 text-left transition ${
+                  unlocked
+                    ? 'border-emerald-300 bg-gradient-to-br from-emerald-50/70 via-white to-sky-50/50 shadow-sm hover:border-emerald-400 dark:border-emerald-700/70 dark:from-emerald-950/30 dark:via-slate-900 dark:to-sky-950/20'
+                    : 'border-slate-200 bg-slate-50/80 opacity-85 hover:border-sky-300 hover:opacity-100 dark:border-slate-800 dark:bg-slate-900/70'
+                }`}
+              >
+                <div className="flex w-full min-w-0 items-start gap-3">
+                  <div
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${
+                      unlocked ? lab.color : 'from-slate-400 to-slate-500'
+                    } text-xl text-white shadow-sm`}
+                  >
+                    {lab.icon}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <span className="text-xs font-black text-slate-900 dark:text-white">
+                        {lab.trophyTitle}
+                      </span>
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-black ${
+                          unlocked
+                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300'
+                            : 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                        }`}
+                      >
+                        {unlocked ? ui.trophyUnlockedStatus : lab.shortTitle}
+                      </span>
+                    </div>
+                    <div className="mt-0.5 text-[11px] font-bold leading-snug text-slate-600 dark:text-slate-300">
+                      {lab.shortTitle}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="w-full min-w-0 space-y-1.5">
+                  <div className="flex min-w-0 items-center gap-1.5 text-[11px] font-bold text-sky-700 dark:text-sky-300">
+                    <BookOpen className="h-3.5 w-3.5 shrink-0" />
+                    <span className="min-w-0 flex-1 truncate">{lab.moduleLabel}</span>
+                  </div>
+                  <div className="flex min-w-0 flex-wrap gap-1">
+                    {lab.skills.map((skill) => (
+                      <span
+                        key={skill}
+                        className={`rounded-lg px-2 py-0.5 text-[10px] font-bold ${
+                          unlocked
+                            ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800'
+                            : 'bg-white text-slate-600 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'
+                        }`}
+                      >
+                        {unlocked ? '✓ ' : ''}
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
                 </div>
               </button>
             );
