@@ -144,7 +144,7 @@ export function InfiniteExerciseGenerator({
           <option value="term2">Β΄ Τετράμηνο (Άξονες 3–4)</option>
           {missedQuestionIds.length > 0 && (
             <option value="weak">
-              🎯 Αδύναμα Σημεία μου ({missedQuestionIds.length} καταγεγραμμένα λάθη)
+              🎯 Εστίαση στα Λάθη μου ({missedQuestionIds.length} στο ιστορικό)
             </option>
           )}
         </select>
