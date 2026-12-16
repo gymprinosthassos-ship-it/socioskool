@@ -1,4 +1,5 @@
 import type { CrisisMeterMeta, CrisisScenario } from '../types/crisisSim';
+import { EXTENDED_CRISIS_SCENARIOS_EN } from './crisisScenariosExtendedEn';
 
 export const CRISIS_METERS_META_EN: CrisisMeterMeta[] = [
   {
@@ -34,6 +35,21 @@ export const FLAGSHIP_CRISIS_SCENARIO_EN: CrisisScenario = {
   roleTitle: 'Student Council Representative on the Emergency School Board',
   briefing:
     'Following three nighttime vandalism incidents and a courtyard fight, the School Committee proposes installing "smart" AI surveillance cameras in hallways and the schoolyard. Every decision over the next 5 rounds carries a real cost — there is no magic, consequence-free shortcut.',
+  axisId: 'AXIS-3',
+  axisLabel: 'Axis 3 • Rights & Citizenship',
+  moduleIds: ['MOD-07'],
+  moduleLabel: 'Unit 7: Human Rights & Responsibilities',
+  skills: [
+    'Data Privacy (GDPR)',
+    'Proportionality & Rule of Law',
+    'Democratic Mediation',
+  ],
+  trophy: {
+    id: 'trophy-cameras-ai',
+    title: 'Privacy Guardian',
+    icon: '🛡️',
+    color: 'from-emerald-500 to-teal-600',
+  },
   initialMeters: {
     safety: 55,
     rights: 55,
@@ -266,6 +282,21 @@ export const YOUTH_BUDGET_SCENARIO_EN: CrisisScenario = {
   roleTitle: 'Member of the Youth Municipal Council',
   briefing:
     'For the first time, the Municipality allocates €50,000 to a Youth Participatory Budget, and the Youth Council must decide how to spend it. Balancing popular projects, urgent disability accessibility needs, unexpected infrastructure breakdowns, and procurement transparency complaints, every decision tests equity, accountability, and fiscal responsibility.',
+  axisId: 'AXIS-3',
+  axisLabel: 'Axis 3 • Rights & Citizenship',
+  moduleIds: ['MOD-09'],
+  moduleLabel: 'Unit 9: Local Governance & Volunteering',
+  skills: [
+    'Participatory Budgeting',
+    'Social Equity & Inclusion',
+    'Transparent Resource Management',
+  ],
+  trophy: {
+    id: 'trophy-youth-budget',
+    title: 'Civic Budget Architect',
+    icon: '🏛️',
+    color: 'from-amber-500 to-orange-600',
+  },
   initialMeters: {
     safety: 55,
     rights: 55,
@@ -498,6 +529,21 @@ export const VIRAL_DEEPFAKE_SCENARIO_EN: CrisisScenario = {
   roleTitle: 'Member of the School Digital Literacy & Newspaper Team',
   briefing:
     'Forty-eight hours before Student Council elections, a hyper-realistic AI video (deepfake) appears to show the leading candidate mocking her classmates. The clip sweeps across group chats, sparking outrage, demands for censorship, and bitter polarization. You must defend both truth and human dignity alongside freedom of expression.',
+  axisId: 'AXIS-3',
+  axisLabel: 'Axis 3 • Rights & Citizenship',
+  moduleIds: ['MOD-08'],
+  moduleLabel: 'Unit 8: Elections, Parties & Participation',
+  skills: [
+    'Media Literacy & Fact-Checking',
+    'Electoral Integrity',
+    'Presumption of Innocence',
+  ],
+  trophy: {
+    id: 'trophy-deepfake-elections',
+    title: 'Electoral Integrity Sentinel',
+    icon: '🗳️',
+    color: 'from-sky-500 to-blue-600',
+  },
   initialMeters: {
     safety: 55,
     rights: 55,
@@ -727,4 +773,5 @@ export const CRISIS_SCENARIOS_EN: CrisisScenario[] = [
   FLAGSHIP_CRISIS_SCENARIO_EN,
   YOUTH_BUDGET_SCENARIO_EN,
   VIRAL_DEEPFAKE_SCENARIO_EN,
+  ...EXTENDED_CRISIS_SCENARIOS_EN,
 ];

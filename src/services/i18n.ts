@@ -163,6 +163,12 @@ export interface UIStrings {
     secondLookDesc: string;
     crisisTitle: (done: number) => string;
     crisisDesc: string;
+    scenarioTrophiesHeading: (unlocked: number, total: number) => string;
+    trophyUnlockedStatus: string;
+    trophyLockedHint: string;
+    trophyThematicLabel: string;
+    trophySkillsLabel: string;
+    playToUnlockTrophy: string;
     teacherToolsTitle: string;
     projectorShort: string;
     scannerShort: string;
@@ -215,6 +221,14 @@ export interface UIStrings {
     tryAgainBtn: string;
     backToModulesBtn: string;
     otherScenariosLabel: string;
+    allAxesFilter: string;
+    trophiesCountLabel: (unlocked: number, total: number) => string;
+    thematicUnitLabel: string;
+    skillsCultivatedLabel: string;
+    trophyBadgeLabel: string;
+    trophyUnlockedBanner: string;
+    trophyUnlockedProgress: (unlocked: number, total: number) => string;
+    trophyLockedStatus: string;
   };
   smartLink: {
     title: string;
@@ -313,8 +327,8 @@ const EL_STRINGS: UIStrings = {
     creatorSubtitle: 'Ψηφιακό Εργαστήριο Κοινωνικής & Πολιτικής Αγωγής',
   },
   browser: {
-    crisisBadge: (doneCount) => `ΝΕΟ • 3 ΣΕΝΑΡΙΑ ΚΡΙΣΗΣ 5 ΓΥΡΩΝ (${doneCount}/3 ΟΛΟΚΛΗΡΩΜΕΝΑ)`,
-    crisisHeadline: 'Κάμερες & AI • Προϋπολογισμός 50.000€ • Viral Deepfake',
+    crisisBadge: (doneCount) => `ΝΕΟ • 10 ΣΕΝΑΡΙΑ ΚΡΙΣΗΣ 5 ΓΥΡΩΝ (${doneCount}/10 ΤΡΟΠΑΙΑ)`,
+    crisisHeadline: 'Κοινωνία • Σύνταγμα • Δικαιώματα • Ε.Ε., ΟΗΕ & Κλίμα — Ξεκλείδωσε 10 Τρόπαια!',
     crisisStartBtn: 'Ξεκίνα την Προσομοίωση',
     enNoticeTitle: '',
     enNoticeBody: '',
@@ -347,8 +361,15 @@ const EL_STRINGS: UIStrings = {
     certificateLocked: (done, total) => `Κλειδωμένο (${done}/${total} ενότητες)`,
     secondLookTitle: (count) => `Δεύτερη Ματιά (${count})`,
     secondLookDesc: 'Έξυπνη επανάληψη λαθών (Leitner)',
-    crisisTitle: (done) => `Σενάρια Κρίσης (${done}/3)`,
-    crisisDesc: 'Προσομοιώσεις 5 γύρων',
+    crisisTitle: (done) => `Σενάρια Κρίσης (${done}/10)`,
+    crisisDesc: '10 προσομοιώσεις & τρόπαια δεξιοτήτων',
+    scenarioTrophiesHeading: (unlocked, total) =>
+      `Κατακτήσεις & Τρόπαια Σεναρίων Κρίσης (${unlocked}/${total})`,
+    trophyUnlockedStatus: '✓ Κατακτήθηκε',
+    trophyLockedHint: 'Ολοκλήρωσε το σενάριο 5 γύρων για κατάκτηση',
+    trophyThematicLabel: 'Θεματική Ενότητα',
+    trophySkillsLabel: 'Δεξιότητες',
+    playToUnlockTrophy: 'Παίξε για Κατάκτηση →',
     teacherToolsTitle: 'Εργαλεία Καθηγητή',
     projectorShort: 'Προβολή',
     scannerShort: 'Σαρωτής QR',
@@ -400,13 +421,21 @@ const EL_STRINGS: UIStrings = {
     xpBanner: (xp) => `Κέρδισες +${xp} XP Πολιτειότητας!`,
     tryAgainBtn: 'Νέα Προσπάθεια με Άλλες Επιλογές',
     backToModulesBtn: 'Επιστροφή στις Ενότητες',
-    otherScenariosLabel: 'Επιλογή Σεναρίου Κρίσης',
+    otherScenariosLabel: 'Επιλογή Σεναρίου Κρίσης (10)',
+    allAxesFilter: 'Όλα (10)',
+    trophiesCountLabel: (unlocked, total) => `${unlocked} / ${total} Τρόπαια`,
+    thematicUnitLabel: 'Θεματική Ενότητα',
+    skillsCultivatedLabel: 'Δεξιότητες που καλλιεργεί',
+    trophyBadgeLabel: 'Τρόπαιο Κατάκτησης',
+    trophyUnlockedBanner: 'Νέα Κατάκτηση • Τρόπαιο Ξεκλειδώθηκε!',
+    trophyUnlockedProgress: (unlocked, total) => `Συλλογή Τροπαίων: ${unlocked}/${total}`,
+    trophyLockedStatus: 'Ξεκλειδώνεται με την ολοκλήρωση',
   },
   smartLink: {
     title: 'Έξυπνος Σύνδεσμος Καθηγητή (QR & UDL)',
     step1: '1. Προορισμός Μαθητή',
     targetModule: 'Ενότητα ΚΠΑ (1–12)',
-    targetScenario: 'Προσομοιωτής Κρίσης (1–3)',
+    targetScenario: 'Προσομοιωτής Κρίσης (1–10)',
     selectModule: 'Επιλογή Ενότητας',
     selectScenario: 'Επιλογή Σεναρίου Κρίσης',
     unitOption: (num, title) => `Ενότητα ${num}: ${title}`,
@@ -499,8 +528,8 @@ const EN_STRINGS: UIStrings = {
     creatorSubtitle: 'Digital Citizenship & Civic Education Lab',
   },
   browser: {
-    crisisBadge: (doneCount) => `NEW • 3 FIVE-TURN CRISIS SCENARIOS (${doneCount}/3 COMPLETED)`,
-    crisisHeadline: 'AI Cameras • €50,000 Youth Budget • Viral Deepfake',
+    crisisBadge: (doneCount) => `NEW • 10 FIVE-TURN CRISIS SCENARIOS (${doneCount}/10 TROPHIES)`,
+    crisisHeadline: 'Society • Constitution • Rights • EU, UN & Climate — Unlock 10 Trophies!',
     crisisStartBtn: 'Launch Simulator',
     enNoticeTitle: 'Greek National Curriculum Pack (el-GR)',
     enNoticeBody:
@@ -534,8 +563,15 @@ const EN_STRINGS: UIStrings = {
     certificateLocked: (done, total) => `Locked (${done}/${total} units)`,
     secondLookTitle: (count) => `Second Look (${count})`,
     secondLookDesc: 'Leitner spaced-repetition queue',
-    crisisTitle: (done) => `Crisis Scenarios (${done}/3)`,
-    crisisDesc: '5-turn civic dilemma simulations',
+    crisisTitle: (done) => `Crisis Scenarios (${done}/10)`,
+    crisisDesc: '10 5-turn simulations & skill trophies',
+    scenarioTrophiesHeading: (unlocked, total) =>
+      `Crisis Scenario Achievements & Trophies (${unlocked}/${total})`,
+    trophyUnlockedStatus: '✓ Unlocked',
+    trophyLockedHint: 'Complete this 5-turn scenario to unlock',
+    trophyThematicLabel: 'Thematic Unit',
+    trophySkillsLabel: 'Skills',
+    playToUnlockTrophy: 'Play to Unlock →',
     teacherToolsTitle: 'Teacher & Pilot Tools',
     projectorShort: 'Projector',
     scannerShort: 'QR Scanner',
@@ -587,13 +623,21 @@ const EN_STRINGS: UIStrings = {
     xpBanner: (xp) => `You earned +${xp} Citizenship XP!`,
     tryAgainBtn: 'Try Again with Different Choices',
     backToModulesBtn: 'Back to Units',
-    otherScenariosLabel: 'Select Crisis Scenario',
+    otherScenariosLabel: 'Select Crisis Scenario (10)',
+    allAxesFilter: 'All (10)',
+    trophiesCountLabel: (unlocked, total) => `${unlocked} / ${total} Trophies`,
+    thematicUnitLabel: 'Thematic Unit',
+    skillsCultivatedLabel: 'Skills Cultivated',
+    trophyBadgeLabel: 'Achievement Trophy',
+    trophyUnlockedBanner: 'Achievement Unlocked • Trophy Earned!',
+    trophyUnlockedProgress: (unlocked, total) => `Trophy Collection: ${unlocked}/${total}`,
+    trophyLockedStatus: 'Unlocked upon completion',
   },
   smartLink: {
     title: 'Teacher SmartLink Builder (QR & UDL)',
     step1: '1. Student Destination',
     targetModule: 'Civics Unit (1–12)',
-    targetScenario: 'Crisis Simulator (1–3)',
+    targetScenario: 'Crisis Simulator (1–10)',
     selectModule: 'Select Curriculum Unit',
     selectScenario: 'Select Crisis Scenario',
     unitOption: (num, title) => `Unit ${num}: ${title}`,

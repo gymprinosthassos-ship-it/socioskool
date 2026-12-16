@@ -3,7 +3,7 @@ import QRCode from 'qrcode';
 import { Check, Copy, Globe, Link2, Lock, Printer, Sparkles, X } from 'lucide-react';
 import type { AppLanguage, StudyStyle } from '../../types';
 import { CIVIC_MODULES } from '../../data/modules';
-import { FLAGSHIP_CRISIS_SCENARIO } from '../../data/crisisScenarios';
+import { getCrisisScenarios } from '../../data/crisisScenarios';
 import { getStudyStyleMeta, getUIStrings, normalizeLang } from '../../services/i18n';
 import {
   STUDY_STYLE_ORDER,
@@ -20,24 +20,6 @@ interface SmartLinkModalProps {
 
 type TargetType = 'module' | 'scenario';
 
-const SCENARIO_OPTIONS = [
-  {
-    id: 'cameras-ai-school',
-    titleEl: FLAGSHIP_CRISIS_SCENARIO?.title || 'Κάμερες & AI στο Σχολείο',
-    titleEn: 'Cameras & AI at School',
-  },
-  {
-    id: 'youth-budget-50k',
-    titleEl: 'Συμμετοχικός Προϋπολογισμός Νεολαίας (50.000€)',
-    titleEn: 'The €50,000 Youth Municipal Budget',
-  },
-  {
-    id: 'viral-deepfake-elections',
-    titleEl: 'Viral Deepfake & Σχολικές Εκλογές',
-    titleEn: 'Viral Deepfake Before Elections',
-  },
-] as const;
-
 export function SmartLinkModal({
   isOpen,
   onClose,
@@ -46,9 +28,9 @@ export function SmartLinkModal({
   language = 'el',
 }: SmartLinkModalProps) {
   const lang = normalizeLang(language);
-  const isEn = lang === 'en';
   const t = getUIStrings(lang).smartLink;
   const styleMeta = useMemo(() => getStudyStyleMeta(lang), [lang]);
+  const scenarioOptions = useMemo(() => getCrisisScenarios(lang), [lang]);
 
   const [targetType, setTargetType] = useState<TargetType>(
     initialScenarioId ? 'scenario' : 'module'
@@ -57,7 +39,7 @@ export function SmartLinkModal({
     initialModuleId || CIVIC_MODULES[0].id
   );
   const [selectedScenarioId, setSelectedScenarioId] = useState<string>(
-    initialScenarioId || SCENARIO_OPTIONS[0].id
+    initialScenarioId || scenarioOptions[0].id
   );
   const [studyStyle, setStudyStyle] = useState<StudyStyle>('standard');
   const [targetLang, setTargetLang] = useState<AppLanguage>(lang);
@@ -127,11 +109,11 @@ export function SmartLinkModal({
   if (!isOpen) return null;
 
   const selectedMeta = styleMeta[studyStyle];
-  const selectedScenarioObj = SCENARIO_OPTIONS.find((s) => s.id === selectedScenarioId);
+  const selectedScenarioObj = scenarioOptions.find((s) => s.id === selectedScenarioId);
   const selectedTargetTitle =
     targetType === 'module'
       ? CIVIC_MODULES.find((m) => m.id === selectedModuleId)?.title || ''
-      : (isEn ? selectedScenarioObj?.titleEn : selectedScenarioObj?.titleEl) || '';
+      : selectedScenarioObj?.title || '';
 
   const handleCopy = async () => {
     try {
@@ -241,9 +223,9 @@ export function SmartLinkModal({
                 onChange={(e) => setSelectedScenarioId(e.target.value)}
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-900 focus:border-sky-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
               >
-                {SCENARIO_OPTIONS.map((sc, idx) => (
+                {scenarioOptions.map((sc, idx) => (
                   <option key={sc.id} value={sc.id}>
-                    {t.scenarioOption(idx, isEn ? sc.titleEn : sc.titleEl)}
+                    {t.scenarioOption(idx, sc.title)}
                   </option>
                 ))}
               </select>

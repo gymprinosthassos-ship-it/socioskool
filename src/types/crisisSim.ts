@@ -1,4 +1,4 @@
-import type { AppLanguage } from './index';
+import type { AppLanguage, ThematicAxisId } from './index';
 
 export type CrisisMeterId = 'safety' | 'rights' | 'trust' | 'budget';
 
@@ -55,12 +55,25 @@ export interface DebriefQuestion {
   question: string;
 }
 
+export interface ScenarioTrophy {
+  id: string;
+  title: string;
+  icon: string;
+  color: string;
+}
+
 export interface CrisisScenario {
   id: string;
   title: string;
   subtitle: string;
   roleTitle: string;
   briefing: string;
+  axisId: ThematicAxisId;
+  axisLabel: string;
+  moduleIds: string[];
+  moduleLabel: string;
+  skills: [string, string, string];
+  trophy: ScenarioTrophy;
   initialMeters: CrisisMeters;
   turns: CrisisTurn[];
   debriefProtocol: DebriefQuestion[];

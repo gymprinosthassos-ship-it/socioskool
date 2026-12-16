@@ -16,11 +16,12 @@ import {
   Scale,
   ShieldAlert,
   Sparkles,
+  Trophy,
   Users,
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import type { AppLanguage, PilotRunRecord, StudyStyle, ViewMode } from '../../types';
+import type { AppLanguage, PilotRunRecord, StudyStyle, ThematicAxisId, ViewMode } from '../../types';
 import type {
   CrisisChoice,
   CrisisDecisionRecord as SimDecisionRecord,
@@ -35,7 +36,8 @@ import {
   evaluateCitizenArchetype,
 } from '../../types/crisisSim';
 import { getCrisisMetersMeta, getCrisisScenarios } from '../../data/crisisScenarios';
-import { getUIStrings, normalizeLang } from '../../services/i18n';
+import { CIVIC_AXES } from '../../data/civicAxesData';
+import { AXIS_LABELS_EN, getUIStrings, normalizeLang } from '../../services/i18n';
 import { soundService } from '../../services/soundService';
 import { useSpeech } from '../../services/speechService';
 
@@ -103,6 +105,7 @@ export function CrisisSimulatorView({
   const [activeScenarioId, setActiveScenarioId] = useState<string>(() =>
     resolveScenarioId(initialScenarioId, scenarios)
   );
+  const [axisFilter, setAxisFilter] = useState<'ALL' | ThematicAxisId>('ALL');
   const scenario =
     scenarios.find((s) => s.id === activeScenarioId) ?? scenarios[0];
 
@@ -153,6 +156,10 @@ export function CrisisSimulatorView({
   const activeAlerts = detectCrisisAlerts(meters, lang);
   const completedSet = new Set(completedScenarioIds);
   const completedCount = scenarios.filter((s) => completedSet.has(s.id)).length;
+  const visibleScenarios =
+    axisFilter === 'ALL'
+      ? scenarios
+      : scenarios.filter((s) => s.axisId === axisFilter);
   const pilotItems = PILOT_CHECK_ITEMS[lang];
 
   const handleSetPreRating = (index: number, value: number) => {
@@ -376,25 +383,67 @@ export function CrisisSimulatorView({
   };
 
   if (phase === 'briefing') {
+    const activeScenarioUnlocked = completedSet.has(scenario.id);
     return (
       <section className="mx-auto max-w-4xl space-y-5">
-        {/* 3-Scenario Selector */}
-        <div className="space-y-2.5">
+        {/* 10-Scenario Selector with Axis Filters, Thematic Units & Trophies */}
+        <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
               <Layers className="h-4 w-4 text-sky-600 dark:text-sky-400" />
               <span>{ui.otherScenariosLabel}</span>
             </div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-100 px-3 py-1 text-xs font-black text-[#0f2b5c] dark:bg-sky-950 dark:text-sky-300">
-              <span>
-                {completedCount} / {scenarios.length}{' '}
-                {lang === 'en' ? 'scenarios' : 'σενάρια'}
-              </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-black text-amber-900 dark:bg-amber-950/70 dark:text-amber-300">
+              <Trophy className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+              <span>{ui.trophiesCountLabel(completedCount, scenarios.length)}</span>
             </span>
           </div>
 
-          <div className="grid gap-2.5 sm:grid-cols-3">
-            {scenarios.map((item, idx) => {
+          {/* Thematic Axis Filter Pills */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setAxisFilter('ALL')}
+              aria-pressed={axisFilter === 'ALL'}
+              className={`rounded-xl px-3 py-1.5 text-xs font-extrabold transition ${
+                axisFilter === 'ALL'
+                  ? 'bg-[#0f2b5c] text-white shadow-sm dark:bg-sky-500 dark:text-slate-950'
+                  : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
+              }`}
+            >
+              {ui.allAxesFilter}
+            </button>
+            {CIVIC_AXES.map((axis) => {
+              const active = axisFilter === axis.id;
+              const axisShort =
+                lang === 'en'
+                  ? AXIS_LABELS_EN[axis.id]?.shortTitle ?? axis.shortTitle
+                  : axis.shortTitle;
+              const count = scenarios.filter((s) => s.axisId === axis.id).length;
+              return (
+                <button
+                  key={axis.id}
+                  type="button"
+                  onClick={() => setAxisFilter(axis.id)}
+                  aria-pressed={active}
+                  className={`inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-extrabold transition ${
+                    active
+                      ? `bg-gradient-to-r ${axis.bgGradient} text-white shadow-sm`
+                      : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
+                  }`}
+                >
+                  <span>{axis.icon}</span>
+                  <span>
+                    {lang === 'en' ? `Axis ${axis.number}` : `Άξονας ${axis.number}`}: {axisShort} ({count})
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            {visibleScenarios.map((item) => {
+              const idx = scenarios.findIndex((s) => s.id === item.id);
               const isSelected = item.id === scenario.id;
               const isCompleted = completedSet.has(item.id);
               return (
@@ -403,14 +452,14 @@ export function CrisisSimulatorView({
                   type="button"
                   onClick={() => handleSelectScenario(item.id)}
                   aria-pressed={isSelected}
-                  className={`flex flex-col justify-between rounded-2xl border-2 p-3.5 text-left transition ${
+                  className={`flex flex-col justify-between gap-2.5 rounded-2xl border-2 p-3.5 text-left transition ${
                     isSelected
                       ? 'border-sky-500 bg-sky-50/90 shadow-md ring-2 ring-sky-400/30 dark:border-sky-400 dark:bg-sky-950/60'
                       : 'border-slate-200 bg-white hover:border-sky-300 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-sky-700'
                   }`}
                 >
                   <div className="space-y-1.5">
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
                       <span
                         className={`rounded-md px-2 py-0.5 text-[10px] font-black uppercase tracking-wider ${
                           isSelected
@@ -420,18 +469,38 @@ export function CrisisSimulatorView({
                       >
                         {lang === 'en' ? `Scenario ${idx + 1}` : `Σενάριο ${idx + 1}`}
                       </span>
-                      {isCompleted && (
-                        <span className="inline-flex items-center rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-black text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300">
-                          ✓ {ui.completedBadge}
-                        </span>
-                      )}
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-black ${
+                          isCompleted
+                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300'
+                            : 'bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/60'
+                        }`}
+                      >
+                        <span>{isCompleted ? '🏆' : item.trophy.icon}</span>
+                        <span>{item.trophy.title}</span>
+                        {isCompleted && <span>✓</span>}
+                      </span>
                     </div>
                     <div className="text-sm font-black leading-snug text-slate-900 dark:text-white">
                       {item.title}
                     </div>
+                    <div className="flex items-center gap-1 text-[11px] font-bold text-sky-700 dark:text-sky-300">
+                      <BookOpen className="h-3.5 w-3.5 shrink-0" />
+                      <span className="truncate">{item.moduleLabel}</span>
+                    </div>
                     <p className="text-[11px] font-semibold leading-snug text-slate-600 dark:text-slate-300">
                       {getSubtitleSnippet(item.subtitle)}
                     </p>
+                  </div>
+                  <div className="flex flex-wrap gap-1 pt-0.5">
+                    {item.skills.map((skill) => (
+                      <span
+                        key={skill}
+                        className="rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                      >
+                        {skill}
+                      </span>
+                    ))}
                   </div>
                 </button>
               );
@@ -461,6 +530,48 @@ export function CrisisSimulatorView({
 
           <h1 className="mt-4 text-2xl font-black tracking-tight sm:text-3xl">{scenario.title}</h1>
           <p className="mt-1 text-xs font-semibold text-sky-200 sm:text-sm">{scenario.subtitle}</p>
+
+          {/* Curriculum Unit, Cultivated Skills & Achievement Trophy Banner */}
+          <div className="mt-4 grid gap-3 rounded-2xl border border-white/15 bg-white/10 p-3.5 sm:grid-cols-[1fr_auto] sm:items-center">
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-extrabold text-amber-200">
+                <BookOpen className="h-3.5 w-3.5 shrink-0" />
+                <span>{ui.thematicUnitLabel}:</span>
+                <span className="text-white">
+                  {scenario.axisLabel} — {scenario.moduleLabel}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[11px] font-bold text-sky-200">
+                  {ui.skillsCultivatedLabel}:
+                </span>
+                {scenario.skills.map((skill) => (
+                  <span
+                    key={skill}
+                    className="rounded-lg border border-white/20 bg-white/10 px-2 py-0.5 text-[11px] font-bold text-white"
+                  >
+                    {skill}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <div className="flex items-center gap-2.5 rounded-xl border border-amber-300/40 bg-amber-400/15 px-3 py-2">
+              <div
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${scenario.trophy.color} text-lg shadow`}
+              >
+                {scenario.trophy.icon}
+              </div>
+              <div>
+                <div className="text-[10px] font-extrabold uppercase tracking-wider text-amber-200">
+                  {ui.trophyBadgeLabel}
+                </div>
+                <div className="text-xs font-black text-white">{scenario.trophy.title}</div>
+                <div className="text-[10px] font-semibold text-sky-200">
+                  {activeScenarioUnlocked ? `✓ ${ui.completedBadge}` : ui.trophyLockedStatus}
+                </div>
+              </div>
+            </div>
+          </div>
 
           <div className="mt-5 rounded-2xl border border-white/15 bg-white/10 p-4 text-xs leading-relaxed text-slate-100 sm:text-sm">
             <div className="mb-1.5 flex items-center gap-1.5 font-extrabold text-amber-200">
@@ -578,6 +689,9 @@ export function CrisisSimulatorView({
 
   if (phase === 'summary') {
     const archetype = evaluateCitizenArchetype(meters, history, lang);
+    const unlockedCountNow = completedSet.has(scenario.id)
+      ? completedCount
+      : Math.min(scenarios.length, completedCount + 1);
     const preSummary = toScoreSummary(preRatings);
     const postSummary = toScoreSummary(postRatings);
     const postReady = postRatings.every((v) => v !== null);
@@ -624,6 +738,54 @@ export function CrisisSimulatorView({
               <p className="mx-auto max-w-2xl text-xs font-semibold leading-relaxed text-slate-700 sm:text-sm dark:text-slate-300">
                 {archetype.newspaperSubheadline}
               </p>
+            </div>
+
+            {/* Trophy & Thematic Alignment Achievement Card */}
+            <div className="rounded-2xl border-2 border-amber-300 bg-gradient-to-br from-amber-50 via-white to-sky-50 p-4 shadow-sm dark:border-amber-700/70 dark:from-amber-950/40 dark:via-slate-800/80 dark:to-sky-950/30">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-start gap-3">
+                  <div
+                    className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${scenario.trophy.color} text-3xl text-white shadow-md`}
+                  >
+                    {scenario.trophy.icon}
+                  </div>
+                  <div className="space-y-1">
+                    <div className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                      <Trophy className="h-3.5 w-3.5" />
+                      <span>{ui.trophyUnlockedBanner}</span>
+                    </div>
+                    <div className="text-base font-black text-slate-900 sm:text-lg dark:text-white">
+                      🏆 {scenario.trophy.title}
+                    </div>
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-sky-700 dark:text-sky-300">
+                      <BookOpen className="h-3.5 w-3.5 shrink-0" />
+                      <span>
+                        {ui.thematicUnitLabel}: {scenario.axisLabel} • {scenario.moduleLabel}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <span className="inline-flex shrink-0 items-center self-start rounded-full bg-amber-200/80 px-3 py-1 text-xs font-black text-amber-950 sm:self-center dark:bg-amber-900/60 dark:text-amber-200">
+                  {ui.trophyUnlockedProgress(unlockedCountNow, scenarios.length)}
+                </span>
+              </div>
+
+              <div className="mt-3 border-t border-amber-200/70 pt-3 dark:border-amber-800/50">
+                <div className="mb-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                  {ui.skillsCultivatedLabel}
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {scenario.skills.map((skill) => (
+                    <span
+                      key={skill}
+                      className="inline-flex items-center gap-1 rounded-xl border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-extrabold text-emerald-900 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                      <span>{skill}</span>
+                    </span>
+                  ))}
+                </div>
+              </div>
             </div>
 
             {/* Final Meters */}

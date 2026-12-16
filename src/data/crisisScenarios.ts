@@ -1,6 +1,7 @@
 import type { AppLanguage } from '../types';
 import type { CrisisMeterMeta, CrisisScenario } from '../types/crisisSim';
 import { CRISIS_METERS_META_EN, CRISIS_SCENARIOS_EN } from './crisisScenariosEn';
+import { EXTENDED_CRISIS_SCENARIOS } from './crisisScenariosExtended';
 
 export const CRISIS_METERS_META: CrisisMeterMeta[] = [
   {
@@ -36,6 +37,21 @@ export const FLAGSHIP_CRISIS_SCENARIO: CrisisScenario = {
   roleTitle: 'Εκπρόσωπος του 15μελούς στο Έκτακτο Σχολικό Συμβούλιο',
   briefing:
     'Μετά από 3 νυχτερινούς βανδαλισμούς και έναν καβγά στο προαύλιο, η Σχολική Επιτροπή προτείνει να εγκατασταθεί σύστημα «έξυπνων» καμερών με τεχνητή νοημοσύνη (AI) σε διαδρόμους και αυλή. Κάθε απόφασή σου στους επόμενους 5 γύρους έχει αληθινό κόστος — δεν υπάρχει «μαγική» εύκολη επιλογή.',
+  axisId: 'AXIS-3',
+  axisLabel: 'Άξονας 3 • Δικαιώματα & Πολίτης',
+  moduleIds: ['MOD-07'],
+  moduleLabel: 'Ενότητα 7: Ανθρώπινα Δικαιώματα & Υποχρεώσεις',
+  skills: [
+    'Προστασία Δεδομένων (GDPR)',
+    'Αναλογικότητα & Κράτος Δικαίου',
+    'Δημοκρατική Διαμεσολάβηση',
+  ],
+  trophy: {
+    id: 'trophy-cameras-ai',
+    title: 'Φύλακας Ιδιωτικότητας',
+    icon: '🛡️',
+    color: 'from-emerald-500 to-teal-600',
+  },
   initialMeters: {
     safety: 55,
     rights: 55,
@@ -268,6 +284,21 @@ export const YOUTH_BUDGET_SCENARIO: CrisisScenario = {
   roleTitle: 'Μέλος του Νεανικού Δημοτικού Συμβουλίου',
   briefing:
     'Ο Δήμος διαθέτει για πρώτη φορά 50.000€ σε Συμμετοχικό Προϋπολογισμό Νεολαίας και το Νεανικό Δημοτικό Συμβούλιο καλείται να αποφασίσει πώς θα κατανεμηθούν. Ανάμεσα σε δημοφιλή έργα, επείγουσες ανάγκες προσβασιμότητας, απρόοπτες βλάβες και καταγγελίες διαφάνειας, κάθε απόφασή σου δοκιμάζει την ισότητα, τη λογοδοσία και τα οικονομικά του Δήμου.',
+  axisId: 'AXIS-3',
+  axisLabel: 'Άξονας 3 • Δικαιώματα & Πολίτης',
+  moduleIds: ['MOD-09'],
+  moduleLabel: 'Ενότητα 9: Τοπική Αυτοδιοίκηση & Εθελοντισμός',
+  skills: [
+    'Συμμετοχικός Προϋπολογισμός',
+    'Κοινωνική Δικαιοσύνη & Ένταξη',
+    'Διαφανής Διαχείριση Πόρων',
+  ],
+  trophy: {
+    id: 'trophy-youth-budget',
+    title: 'Αρχιτέκτονας του Δήμου',
+    icon: '🏛️',
+    color: 'from-amber-500 to-orange-600',
+  },
   initialMeters: {
     safety: 55,
     rights: 55,
@@ -500,6 +531,21 @@ export const VIRAL_DEEPFAKE_SCENARIO: CrisisScenario = {
   roleTitle: 'Μέλος της Ομάδας Ψηφιακής Παιδείας & Εφημερίδας του Σχολείου',
   briefing:
     'Σαράντα οκτώ ώρες πριν τις εκλογές για το 15μελές, ένα ρεαλιστικό βίντεο AI (deepfake) δείχνει την επικρατέστερη υποψήφια να χλευάζει συμμαθητές της. Το βίντεο σαρώνει τα group chats, προκαλώντας οργή, αιτήματα για λογοκρισία και διχασμό. Καλείσαι να προστατεύσεις τόσο την αλήθεια και την αξιοπρέπεια όσο και την ελευθερία του λόγου.',
+  axisId: 'AXIS-3',
+  axisLabel: 'Άξονας 3 • Δικαιώματα & Πολίτης',
+  moduleIds: ['MOD-08'],
+  moduleLabel: 'Ενότητα 8: Εκλογές, Κόμματα & Συμμετοχή',
+  skills: [
+    'Ψηφιακός Γραμματισμός & Fact-Checking',
+    'Εκλογική Ακεραιότητα',
+    'Τεκμήριο Αθωότητας',
+  ],
+  trophy: {
+    id: 'trophy-deepfake-elections',
+    title: 'Θεματοφύλακας Εκλογών',
+    icon: '🗳️',
+    color: 'from-sky-500 to-blue-600',
+  },
   initialMeters: {
     safety: 55,
     rights: 55,
@@ -729,6 +775,7 @@ export const CRISIS_SCENARIOS: CrisisScenario[] = [
   FLAGSHIP_CRISIS_SCENARIO,
   YOUTH_BUDGET_SCENARIO,
   VIRAL_DEEPFAKE_SCENARIO,
+  ...EXTENDED_CRISIS_SCENARIOS,
 ];
 
 export function getCrisisMetersMeta(lang: AppLanguage = 'el'): CrisisMeterMeta[] {

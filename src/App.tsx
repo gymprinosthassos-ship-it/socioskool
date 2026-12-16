@@ -403,6 +403,10 @@ export function App() {
                 setCurrentView('module-view');
               }}
               onOpenCrisisSim={() => setCurrentView('crisis-sim')}
+              onOpenCrisisScenario={(scenarioId) => {
+                setInitialScenarioId(scenarioId);
+                setCurrentView('crisis-sim');
+              }}
               onOpenSecondLook={() => setSecondLookOpen(true)}
               onOpenHomeworkPass={() => setPassOpen(true)}
               onOpenTeacherQuestions={() => {

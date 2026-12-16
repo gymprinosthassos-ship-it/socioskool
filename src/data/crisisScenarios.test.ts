@@ -10,19 +10,55 @@ import {
   VIRAL_DEEPFAKE_SCENARIO,
   YOUTH_BUDGET_SCENARIO,
 } from './crisisScenarios';
+import { CIVIC_MODULES } from './modules';
 
 describe('crisisScenarios & CrisisSimulator engine', () => {
-  it('exports 3 distinct scenarios with expected unique IDs', () => {
-    expect(CRISIS_SCENARIOS).toHaveLength(3);
+  it('exports 10 distinct scenarios spanning all 4 axes with expected unique IDs', () => {
+    expect(CRISIS_SCENARIOS).toHaveLength(10);
     expect(CRISIS_SCENARIOS.map((s) => s.id)).toEqual([
       'cameras-ai-school',
       'youth-budget-50k',
       'viral-deepfake-elections',
+      'cyberbullying-group-chat',
+      'intercultural-festival-clash',
+      'school-constitution-crisis',
+      'three-powers-checks-crisis',
+      'erasmus-eu-citizenship',
+      'un-humanitarian-mediation',
+      'climate-heatwave-school',
     ]);
-    expect(new Set(CRISIS_SCENARIOS.map((s) => s.id)).size).toBe(3);
+    expect(new Set(CRISIS_SCENARIOS.map((s) => s.id)).size).toBe(10);
     expect(CRISIS_SCENARIOS).toContain(FLAGSHIP_CRISIS_SCENARIO);
     expect(CRISIS_SCENARIOS).toContain(YOUTH_BUDGET_SCENARIO);
     expect(CRISIS_SCENARIOS).toContain(VIRAL_DEEPFAKE_SCENARIO);
+
+    const coveredAxes = new Set(CRISIS_SCENARIOS.map((s) => s.axisId));
+    expect(coveredAxes).toEqual(new Set(['AXIS-1', 'AXIS-2', 'AXIS-3', 'AXIS-4']));
+  });
+
+  it('links every scenario to valid curriculum modules, 3 skills, and a unique trophy', () => {
+    const validModuleIds = new Set(CIVIC_MODULES.map((m) => m.id));
+    const seenTrophyIds = new Set<string>();
+
+    for (const scenario of CRISIS_SCENARIOS) {
+      expect(scenario.axisLabel.trim().length).toBeGreaterThan(5);
+      expect(scenario.moduleLabel.trim().length).toBeGreaterThan(5);
+      expect(scenario.moduleIds.length).toBeGreaterThanOrEqual(1);
+      for (const modId of scenario.moduleIds) {
+        expect(validModuleIds.has(modId)).toBe(true);
+      }
+
+      expect(scenario.skills).toHaveLength(3);
+      for (const skill of scenario.skills) {
+        expect(skill.trim().length).toBeGreaterThan(3);
+      }
+
+      expect(seenTrophyIds.has(scenario.trophy.id)).toBe(false);
+      seenTrophyIds.add(scenario.trophy.id);
+      expect(scenario.trophy.title.trim().length).toBeGreaterThan(3);
+      expect(scenario.trophy.icon.trim().length).toBeGreaterThan(0);
+      expect(scenario.trophy.color).toContain('from-');
+    }
   });
 
   it('defines 5 turns x 3 real-tradeoff choices, unique choice IDs, and 3 RFCDC debrief questions for every scenario', () => {

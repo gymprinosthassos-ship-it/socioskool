@@ -30,13 +30,21 @@ describe('SocioSkool 2.5 Bilingual (EL/EN) Integrity', () => {
     const elScenarios = getCrisisScenarios('el');
     const enScenarios = getCrisisScenarios('en');
 
-    expect(elScenarios).toHaveLength(3);
-    expect(enScenarios).toHaveLength(3);
+    expect(elScenarios).toHaveLength(10);
+    expect(enScenarios).toHaveLength(10);
     expect(getCrisisMetersMeta('en')).toHaveLength(4);
 
     elScenarios.forEach((elS, sIdx) => {
       const enS = enScenarios[sIdx];
       expect(enS.id).toBe(elS.id);
+      expect(enS.axisId).toBe(elS.axisId);
+      expect(enS.moduleIds).toEqual(elS.moduleIds);
+      expect(enS.skills).toHaveLength(3);
+      expect(elS.skills).toHaveLength(3);
+      expect(enS.trophy.id).toBe(elS.trophy.id);
+      expect(enS.trophy.icon).toBe(elS.trophy.icon);
+      expect(enS.trophy.color).toBe(elS.trophy.color);
+      expect(enS.trophy.title.trim().length).toBeGreaterThan(3);
       expect(enS.initialMeters).toEqual(elS.initialMeters);
       expect(enS.turns).toHaveLength(5);
       expect(enS.debriefProtocol).toHaveLength(3);
