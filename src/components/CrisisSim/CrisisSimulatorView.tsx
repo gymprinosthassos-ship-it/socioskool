@@ -441,7 +441,7 @@ export function CrisisSimulatorView({
             })}
           </div>
 
-          <div className="grid gap-2.5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {visibleScenarios.map((item) => {
               const idx = scenarios.findIndex((s) => s.id === item.id);
               const isSelected = item.id === scenario.id;
@@ -452,13 +452,13 @@ export function CrisisSimulatorView({
                   type="button"
                   onClick={() => handleSelectScenario(item.id)}
                   aria-pressed={isSelected}
-                  className={`flex flex-col justify-between gap-2.5 rounded-2xl border-2 p-3.5 text-left transition ${
+                  className={`flex w-full min-w-0 flex-col justify-between gap-2.5 overflow-hidden rounded-2xl border-2 p-3.5 text-left transition ${
                     isSelected
                       ? 'border-sky-500 bg-sky-50/90 shadow-md ring-2 ring-sky-400/30 dark:border-sky-400 dark:bg-sky-950/60'
                       : 'border-slate-200 bg-white hover:border-sky-300 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-sky-700'
                   }`}
                 >
-                  <div className="space-y-1.5">
+                  <div className="min-w-0 w-full space-y-1.5">
                     <div className="flex flex-wrap items-center justify-between gap-1.5">
                       <span
                         className={`rounded-md px-2 py-0.5 text-[10px] font-black uppercase tracking-wider ${
@@ -470,29 +470,29 @@ export function CrisisSimulatorView({
                         {lang === 'en' ? `Scenario ${idx + 1}` : `Σενάριο ${idx + 1}`}
                       </span>
                       <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-black ${
+                        className={`inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-black ${
                           isCompleted
                             ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300'
                             : 'bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/60'
                         }`}
                       >
                         <span>{isCompleted ? '🏆' : item.trophy.icon}</span>
-                        <span>{item.trophy.title}</span>
+                        <span className="truncate">{item.trophy.title}</span>
                         {isCompleted && <span>✓</span>}
                       </span>
                     </div>
                     <div className="text-sm font-black leading-snug text-slate-900 dark:text-white">
                       {item.title}
                     </div>
-                    <div className="flex items-center gap-1 text-[11px] font-bold text-sky-700 dark:text-sky-300">
+                    <div className="flex min-w-0 items-center gap-1 text-[11px] font-bold text-sky-700 dark:text-sky-300">
                       <BookOpen className="h-3.5 w-3.5 shrink-0" />
-                      <span className="truncate">{item.moduleLabel}</span>
+                      <span className="min-w-0 flex-1 truncate">{item.moduleLabel}</span>
                     </div>
                     <p className="text-[11px] font-semibold leading-snug text-slate-600 dark:text-slate-300">
                       {getSubtitleSnippet(item.subtitle)}
                     </p>
                   </div>
-                  <div className="flex flex-wrap gap-1 pt-0.5">
+                  <div className="flex min-w-0 flex-wrap gap-1 pt-0.5">
                     {item.skills.map((skill) => (
                       <span
                         key={skill}
