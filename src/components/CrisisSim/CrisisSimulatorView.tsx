@@ -35,7 +35,7 @@ import {
   detectCrisisAlerts,
   evaluateCitizenArchetype,
 } from '../../types/crisisSim';
-import { getCrisisMetersMeta, getCrisisScenarios } from '../../data/crisisScenarios';
+import { useLocalizedCrisisScenarios } from '../../data/crisisScenariosLoader';
 import { CIVIC_AXES } from '../../data/civicAxesData';
 import { AXIS_LABELS_EN, getUIStrings, normalizeLang } from '../../services/i18n';
 import { soundService } from '../../services/soundService';
@@ -99,8 +99,7 @@ export function CrisisSimulatorView({
 }: CrisisSimulatorViewProps) {
   const lang = normalizeLang(language);
   const ui = getUIStrings(lang).crisisSim;
-  const scenarios = getCrisisScenarios(lang);
-  const metersMeta = getCrisisMetersMeta(lang);
+  const { scenarios, metersMeta } = useLocalizedCrisisScenarios(lang);
 
   const [activeScenarioId, setActiveScenarioId] = useState<string>(() =>
     resolveScenarioId(initialScenarioId, scenarios)
@@ -132,10 +131,9 @@ export function CrisisSimulatorView({
   useEffect(() => {
     if (prevInitialScenarioIdRef.current === initialScenarioId) return;
     prevInitialScenarioIdRef.current = initialScenarioId;
-    const currentScenarios = getCrisisScenarios(lang);
-    const nextId = resolveScenarioId(initialScenarioId, currentScenarios);
+    const nextId = resolveScenarioId(initialScenarioId, scenarios);
     const nextScenario =
-      currentScenarios.find((s) => s.id === nextId) ?? currentScenarios[0];
+      scenarios.find((s) => s.id === nextId) ?? scenarios[0];
     stop();
     setActiveScenarioId(nextId);
     setPhase('briefing');
@@ -150,7 +148,7 @@ export function CrisisSimulatorView({
     setPostRatings([null, null, null]);
     setPilotSaved(false);
     setPilotCompletedAt(null);
-  }, [initialScenarioId, lang, stop]);
+  }, [initialScenarioId, scenarios, stop]);
 
   const currentTurn = scenario.turns[turnIndex];
   const activeAlerts = detectCrisisAlerts(meters, lang);

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUpRight,
   BookOpen,
@@ -12,8 +12,11 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
+import type { AppLanguage } from '../types';
 import { CIVIC_MODULES } from '../data/modules';
 import { searchStudyGuide } from '../data/solonKnowledge';
+import { useFocusTrap } from '../hooks/useFocusTrap';
+import { normalizeLang } from '../services/i18n';
 import { useSpeech } from '../services/speechService';
 import { soundService } from '../services/soundService';
 
@@ -23,6 +26,7 @@ interface SolonTutorModalProps {
   activeModuleId?: string | null;
   onSelectModule?: (moduleId: string) => void;
   onOpenTeacherQuestions?: () => void;
+  language?: AppLanguage;
 }
 
 type GuideTab = 'faqs' | 'glossary';
@@ -33,14 +37,22 @@ export function SolonTutorModal({
   activeModuleId,
   onSelectModule,
   onOpenTeacherQuestions,
+  language = 'el',
 }: SolonTutorModalProps) {
+  const isEn = normalizeLang(language) === 'en';
   const [query, setQuery] = useState('');
   const [moduleFilter, setModuleFilter] = useState<string>(activeModuleId || 'ALL');
   const [activeTab, setActiveTab] = useState<GuideTab>('faqs');
   const [expandedFaqIds, setExpandedFaqIds] = useState<Set<string>>(() => new Set());
   const [expandedGlossaryIds, setExpandedGlossaryIds] = useState<Set<string>>(() => new Set());
   const [speakingItemId, setSpeakingItemId] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const { speaking, speak, stop } = useSpeech();
+
+  useFocusTrap(dialogRef, isOpen, () => {
+    stop();
+    onClose();
+  });
 
   // Sync unit filter whenever the modal opens or activeModuleId changes
   useEffect(() => {
@@ -54,18 +66,6 @@ export function SolonTutorModal({
       setSpeakingItemId(null);
     }
   }, [speaking]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        stop();
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose, stop]);
 
   const { faqs, glossary } = useMemo(
     () => searchStudyGuide(query, moduleFilter),
@@ -134,7 +134,9 @@ export function SolonTutorModal({
       onClick={handleClose}
     >
       <div
-        className="flex max-h-[88dvh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900"
+        ref={dialogRef}
+        tabIndex={-1}
+        className="flex max-h-[88dvh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl outline-none dark:border-slate-700 dark:bg-slate-900"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -147,10 +149,14 @@ export function SolonTutorModal({
             />
             <div className="min-w-0">
               <h2 id="solon-title" className="truncate text-sm font-extrabold sm:text-base">
-                Οδηγός Ύλης ΚΠΑ — Γλωσσάρι &amp; Ερωτήσεις
+                {isEn
+                  ? 'Solon Offline Study Guide — Glossary & Q&A'
+                  : 'Οδηγός Ύλης ΚΠΑ — Γλωσσάρι & Ερωτήσεις'}
               </h2>
               <p className="truncate text-[11px] text-sky-100">
-                Έξυπνη αναζήτηση εννοιών &amp; έτοιμες ερωτήσεις • 100% εκτός σύνδεσης
+                {isEn
+                  ? 'Instant curriculum glossary & key answers • 100% offline'
+                  : 'Έξυπνη αναζήτηση εννοιών & έτοιμες ερωτήσεις • 100% εκτός σύνδεσης'}
               </p>
             </div>
           </div>
@@ -162,19 +168,25 @@ export function SolonTutorModal({
                 className="flex items-center gap-1 rounded-xl bg-rose-500 px-2.5 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-rose-600"
               >
                 <VolumeX className="h-3.5 w-3.5" />
-                <span>Παύση</span>
+                <span>{isEn ? 'Stop' : 'Παύση'}</span>
               </button>
             )}
             <button
               type="button"
               onClick={handleClose}
-              aria-label="Κλείσιμο Οδηγού Ύλης"
+              aria-label={isEn ? 'Close Study Guide' : 'Κλείσιμο Οδηγού Ύλης'}
               className="rounded-xl p-1.5 text-white/80 hover:bg-white/15 hover:text-white"
             >
               <X className="h-5 w-5" />
             </button>
           </div>
         </div>
+
+        {isEn && (
+          <div className="shrink-0 border-b border-indigo-200 bg-indigo-50 px-4 py-2 text-[11px] font-medium text-indigo-950 dark:border-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-200 sm:px-5">
+            <strong>Greek National Civics Pack (el-GR):</strong> The Q&amp;A and glossary entries below follow the Greek Grade 9 Civics textbook in Greek. For full English activities, open Crisis Simulator, Classroom Projector, or Teacher Tools.
+          </div>
+        )}
 
         {/* Search & Filter Bar */}
         <div className="shrink-0 space-y-2.5 border-b border-slate-200 bg-slate-50/80 px-4 py-3 dark:border-slate-800 dark:bg-slate-950/60 sm:px-5">
@@ -186,8 +198,12 @@ export function SolonTutorModal({
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Αναζήτηση έννοιας ή ερώτησης (π.χ. Σύνταγμα, ψηφίσω, 17, στερεότυπο)..."
-                aria-label="Αναζήτηση στον Οδηγό Ύλης ΚΠΑ"
+                placeholder={
+                  isEn
+                    ? 'Search Greek concept or question (e.g. Σύνταγμα, 17, ΕΕ)...'
+                    : 'Αναζήτηση έννοιας ή ερώτησης (π.χ. Σύνταγμα, ψηφίσω, 17, στερεότυπο)...'
+                }
+                aria-label={isEn ? 'Search Civics Study Guide' : 'Αναζήτηση στον Οδηγό Ύλης ΚΠΑ'}
                 className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-9 text-xs text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 [&::-webkit-search-cancel-button]:hidden"
               />
               {query && (

@@ -134,6 +134,79 @@ function sanitizeQuizScores(value: unknown): Record<string, number> {
 
 const VALID_STUDY_STYLES: readonly StudyStyle[] = ['standard', 'clear', 'calm', 'simple'];
 
+const SCENARIO_ID_ORDER: readonly string[] = [
+  'cameras-ai-school',
+  'youth-budget-50k',
+  'viral-deepfake-elections',
+  'cyberbullying-group-chat',
+  'intercultural-festival-clash',
+  'school-constitution-crisis',
+  'three-powers-checks-crisis',
+  'erasmus-eu-citizenship',
+  'un-humanitarian-mediation',
+  'climate-heatwave-school',
+];
+
+const ARCHETYPE_ID_ORDER: readonly string[] = [
+  'rule-of-law-defender',
+  'authoritarian-technocrat',
+  'democratic-balancer',
+  'pragmatic-economist',
+  'institutional-crisis',
+];
+
+const STUDY_STYLE_TO_CODE: Record<StudyStyle, string> = {
+  standard: 's',
+  clear: 'c',
+  calm: 'k',
+  simple: 'p',
+};
+
+const CODE_TO_STUDY_STYLE: Record<string, StudyStyle> = {
+  s: 'standard',
+  c: 'clear',
+  k: 'calm',
+  p: 'simple',
+};
+
+function moduleIdToCompactRef(moduleId: string): number | string {
+  const m = moduleId.match(/^MOD-(\d{2})$/i);
+  if (m) {
+    const num = Number.parseInt(m[1], 10);
+    if (num >= 1 && num <= CIVIC_MODULES.length) return num;
+  }
+  return moduleId;
+}
+
+function compactRefToModuleId(ref: unknown): string {
+  if (typeof ref === 'number' && Number.isInteger(ref) && ref >= 1 && ref <= 99) {
+    return `MOD-${String(ref).padStart(2, '0')}`;
+  }
+  if (typeof ref === 'string') {
+    const trimmed = ref.trim();
+    if (/^\d{1,2}$/.test(trimmed)) {
+      return `MOD-${trimmed.padStart(2, '0')}`;
+    }
+    if (trimmed) return trimmed;
+  }
+  return '';
+}
+
+function scenarioIdToCompactRef(scenarioId: string): number | string {
+  const idx = SCENARIO_ID_ORDER.indexOf(scenarioId);
+  return idx >= 0 ? idx + 1 : scenarioId;
+}
+
+function compactRefToScenarioId(ref: unknown): string {
+  if (typeof ref === 'number' && Number.isInteger(ref) && ref >= 1 && ref <= SCENARIO_ID_ORDER.length) {
+    return SCENARIO_ID_ORDER[ref - 1];
+  }
+  if (typeof ref === 'string' && ref.trim()) {
+    return ref.trim();
+  }
+  return '';
+}
+
 function sanitizeStudyStyle(value: unknown): StudyStyle | undefined {
   if (typeof value === 'string' && VALID_STUDY_STYLES.includes(value as StudyStyle)) {
     return value as StudyStyle;
@@ -260,6 +333,69 @@ export function encodeStudentPassV2(
 }
 
 /**
+ * Encodes student progress into a compact v3 payload (~65-75% smaller) optimized for reliable webcam QR scanning.
+ */
+export function encodeStudentPassCompactQR(
+  progress: StudentProgress,
+  anonymousAlias?: string,
+  studyStyle?: StudyStyle
+): string {
+  const alias = (anonymousAlias?.trim() || progress.profile.fullName.trim() || 'Μαθητής/τρια').slice(0, 48);
+  const className = (progress.profile.className.trim() || 'Γ΄ Γυμνασίου').slice(0, 24);
+  const completedModules = uniqueStringArray(progress.completedModules ?? []).map(moduleIdToCompactRef);
+  const completedScenarios = uniqueStringArray(progress.completedScenarios ?? []).map(scenarioIdToCompactRef);
+  const missedQuestionIds = uniqueStringArray(progress.missedQuestionIds ?? []).slice(-10);
+
+  const sanitizedScores = sanitizeQuizScores(progress.quizScores);
+  const compactScores: Record<string, number> = {};
+  for (const [modId, score] of Object.entries(sanitizedScores)) {
+    compactScores[String(moduleIdToCompactRef(modId))] = score;
+  }
+
+  const latestQuestions = (progress.teacherQuestions ?? [])
+    .slice(-3)
+    .map((q) => {
+      const txt = q.questionText.trim().slice(0, 65);
+      return txt ? ([moduleIdToCompactRef(q.moduleId), txt] as const) : null;
+    })
+    .filter((item): item is readonly [number | string, string] => item !== null);
+
+  const validStyle = sanitizeStudyStyle(studyStyle);
+  const pilotSummary = summarizePilotRuns(progress);
+
+  const compactPayload: Record<string, unknown> = {
+    v: 3,
+    a: 'SS',
+    n: alias,
+    c: className,
+    x: Math.max(0, Math.round(Number(progress.xp) || 0)),
+    m: completedModules,
+    q: compactScores,
+    w: missedQuestionIds,
+    s: completedScenarios,
+    t: latestQuestions,
+    d: new Date().toISOString().slice(0, 10),
+  };
+
+  if (validStyle) {
+    compactPayload.u = STUDY_STYLE_TO_CODE[validStyle];
+  }
+
+  if (pilotSummary) {
+    const archIdx = pilotSummary.lastArchetype ? ARCHETYPE_ID_ORDER.indexOf(pilotSummary.lastArchetype) : -1;
+    compactPayload.p = [
+      pilotSummary.runs,
+      pilotSummary.preAvg ?? null,
+      pilotSummary.postAvg ?? null,
+      pilotSummary.delta ?? null,
+      archIdx >= 0 ? archIdx : pilotSummary.lastArchetype ?? null,
+    ];
+  }
+
+  return JSON.stringify(compactPayload);
+}
+
+/**
  * Parses both v2 QR pass JSON and legacy v1 HomeworkPassModal JSON payloads.
  */
 export function parseStudentPassPayload(raw: string): StudentPassV2 | null {
@@ -278,11 +414,105 @@ export function parseStudentPassPayload(raw: string): StudentPassV2 | null {
   }
 
   const obj = parsed as Record<string, unknown>;
+  const today = new Date().toISOString().slice(0, 10);
+
+  if (obj.v === 3 && obj.a === 'SS') {
+    const alias = typeof obj.n === 'string' && obj.n.trim() ? obj.n.trim() : 'Μαθητής/τρια';
+    const className =
+      typeof obj.c === 'string' && obj.c.trim() ? obj.c.trim() : 'Γ΄ Γυμνασίου';
+    const xp = typeof obj.x === 'number' && Number.isFinite(obj.x) ? Math.max(0, Math.round(obj.x)) : 0;
+
+    const completedModules: string[] = [];
+    const seenMods = new Set<string>();
+    if (Array.isArray(obj.m)) {
+      for (const ref of obj.m) {
+        const modId = compactRefToModuleId(ref);
+        if (modId && !seenMods.has(modId)) {
+          seenMods.add(modId);
+          completedModules.push(modId);
+        }
+      }
+    }
+
+    const quizScores: Record<string, number> = {};
+    if (obj.q && typeof obj.q === 'object' && !Array.isArray(obj.q)) {
+      for (const [k, rawScore] of Object.entries(obj.q as Record<string, unknown>)) {
+        const modId = compactRefToModuleId(k);
+        if (modId && typeof rawScore === 'number' && Number.isFinite(rawScore)) {
+          quizScores[modId] = Math.max(0, Math.min(100, Math.round(rawScore)));
+        }
+      }
+    }
+
+    const completedScenarios: string[] = [];
+    const seenScenarios = new Set<string>();
+    if (Array.isArray(obj.s)) {
+      for (const ref of obj.s) {
+        const scId = compactRefToScenarioId(ref);
+        if (scId && !seenScenarios.has(scId)) {
+          seenScenarios.add(scId);
+          completedScenarios.push(scId);
+        }
+      }
+    }
+
+    const teacherQuestions: StudentPassTeacherQuestion[] = [];
+    if (Array.isArray(obj.t)) {
+      for (const entry of obj.t.slice(-6)) {
+        if (Array.isArray(entry) && entry.length >= 2) {
+          const modId = compactRefToModuleId(entry[0]) || 'MOD-01';
+          const questionText = typeof entry[1] === 'string' ? entry[1].trim().slice(0, 120) : '';
+          if (questionText) {
+            const moduleTitle = CIVIC_MODULES.find((m) => m.id === modId)?.title ?? modId;
+            teacherQuestions.push({ moduleId: modId, moduleTitle, questionText });
+          }
+        }
+      }
+    }
+
+    const studyStyle =
+      typeof obj.u === 'string' && CODE_TO_STUDY_STYLE[obj.u]
+        ? CODE_TO_STUDY_STYLE[obj.u]
+        : sanitizeStudyStyle(obj.u);
+
+    let pilotSummary: StudentPassPilotSummary | undefined;
+    if (Array.isArray(obj.p) && typeof obj.p[0] === 'number' && obj.p[0] > 0) {
+      const archRaw = obj.p[4];
+      const lastArchetype =
+        typeof archRaw === 'number' && archRaw >= 0 && archRaw < ARCHETYPE_ID_ORDER.length
+          ? ARCHETYPE_ID_ORDER[archRaw]
+          : typeof archRaw === 'string'
+          ? archRaw
+          : undefined;
+      pilotSummary = sanitizePilotSummary({
+        runs: obj.p[0],
+        ...(typeof obj.p[1] === 'number' ? { preAvg: obj.p[1] } : {}),
+        ...(typeof obj.p[2] === 'number' ? { postAvg: obj.p[2] } : {}),
+        ...(typeof obj.p[3] === 'number' ? { delta: obj.p[3] } : {}),
+        ...(lastArchetype ? { lastArchetype } : {}),
+      });
+    }
+
+    return {
+      v: 2,
+      app: 'SocioSkool',
+      alias,
+      className,
+      xp,
+      completedModules,
+      quizScores,
+      missedQuestionIds: uniqueStringArray(obj.w).slice(-15),
+      completedScenarios,
+      teacherQuestions,
+      ...(studyStyle ? { studyStyle } : {}),
+      ...(pilotSummary ? { pilotSummary } : {}),
+      generatedAt: typeof obj.d === 'string' && obj.d.trim() ? obj.d.trim() : today,
+    };
+  }
+
   if (obj.app !== 'SocioSkool') {
     return null;
   }
-
-  const today = new Date().toISOString().slice(0, 10);
 
   if (obj.v === 2) {
     const alias =
@@ -644,7 +874,12 @@ function buildGreekDemoClassPasses(): StudentPassV2[] {
         'MOD-08': 65,
       },
       missedQuestionIds: ['q-04-2', 'q-06-1', 'q-08-2'],
-      completedScenarios: ['cameras-ai-school'],
+      completedScenarios: [
+        'cameras-ai-school',
+        'cyberbullying-group-chat',
+        'school-constitution-crisis',
+        'climate-heatwave-school',
+      ],
       studyStyle: 'standard',
       pilotSummary: {
         runs: 2,
@@ -683,7 +918,7 @@ function buildGreekDemoClassPasses(): StudentPassV2[] {
         'MOD-06': 60,
       },
       missedQuestionIds: ['q-04-1', 'q-04-2', 'q-06-2'],
-      completedScenarios: ['cameras-ai-school'],
+      completedScenarios: ['cameras-ai-school', 'intercultural-festival-clash'],
       studyStyle: 'clear',
       pilotSummary: {
         runs: 1,
@@ -720,7 +955,13 @@ function buildGreekDemoClassPasses(): StudentPassV2[] {
         'MOD-09': 90,
       },
       missedQuestionIds: ['q-06-1', 'q-08-1'],
-      completedScenarios: ['cameras-ai-school'],
+      completedScenarios: [
+        'cameras-ai-school',
+        'youth-budget-50k',
+        'viral-deepfake-elections',
+        'three-powers-checks-crisis',
+        'erasmus-eu-citizenship',
+      ],
       studyStyle: 'standard',
       pilotSummary: {
         runs: 2,
@@ -781,7 +1022,7 @@ function buildGreekDemoClassPasses(): StudentPassV2[] {
         'MOD-08': 59,
       },
       missedQuestionIds: ['q-04-2', 'q-08-1', 'q-08-2'],
-      completedScenarios: ['cameras-ai-school'],
+      completedScenarios: ['cameras-ai-school', 'youth-budget-50k', 'un-humanitarian-mediation'],
       studyStyle: 'clear',
       pilotSummary: {
         runs: 1,
@@ -840,7 +1081,7 @@ function buildGreekDemoClassPasses(): StudentPassV2[] {
         'MOD-08': 62,
       },
       missedQuestionIds: ['q-06-2', 'q-08-2'],
-      completedScenarios: ['cameras-ai-school'],
+      completedScenarios: ['cameras-ai-school', 'school-constitution-crisis'],
       studyStyle: 'calm',
       pilotSummary: {
         runs: 1,
@@ -875,7 +1116,12 @@ function buildGreekDemoClassPasses(): StudentPassV2[] {
         'MOD-08': 64,
       },
       missedQuestionIds: ['q-04-1', 'q-06-1', 'q-08-1'],
-      completedScenarios: ['cameras-ai-school'],
+      completedScenarios: [
+        'cameras-ai-school',
+        'cyberbullying-group-chat',
+        'viral-deepfake-elections',
+        'climate-heatwave-school',
+      ],
       studyStyle: 'standard',
       pilotSummary: {
         runs: 1,

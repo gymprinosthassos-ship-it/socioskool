@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Award, Gamepad2, Keyboard, Scale, Swords } from 'lucide-react';
+import type { AppLanguage } from '../../types';
 import { CONSTITUTION_10_ARTICLES } from '../../data/arenaData';
+import { normalizeLang } from '../../services/i18n';
 import { shuffleArray } from '../../utils/shuffle';
 import { soundService } from '../../services/soundService';
 import { CivicWordGuess } from './CivicWordGuess';
@@ -9,14 +11,21 @@ import { TwoPlayerDuel } from './TwoPlayerDuel';
 
 type ArenaTab = 'exam' | 'match' | 'guess' | 'duel';
 
-const TABS: { id: ArenaTab; label: string; icon: typeof Gamepad2 }[] = [
-  { id: 'exam', label: 'Προσομοιωτής Διαγωνίσματος', icon: Award },
-  { id: 'match', label: '10 Άρθρα Συντάγματος', icon: Scale },
-  { id: 'guess', label: 'Μάντεψε τον Όρο', icon: Keyboard },
-  { id: 'duel', label: 'Μονομαχία 2 Παικτών', icon: Swords },
+const TABS: { id: ArenaTab; labelEl: string; labelEn: string; icon: typeof Gamepad2 }[] = [
+  { id: 'exam', labelEl: 'Προσομοιωτής Διαγωνίσματος', labelEn: 'Exam Generator', icon: Award },
+  { id: 'match', labelEl: '10 Άρθρα Συντάγματος', labelEn: '10 Constitutional Articles', icon: Scale },
+  { id: 'guess', labelEl: 'Μάντεψε τον Όρο', labelEn: 'Concept Word Guess', icon: Keyboard },
+  { id: 'duel', labelEl: 'Μονομαχία 2 Παικτών', labelEn: '2-Player Duel', icon: Swords },
 ];
 
-export function ExerciseArenaView({ onEarnXP }: { onEarnXP: (xp: number) => void }) {
+export function ExerciseArenaView({
+  onEarnXP,
+  language = 'el',
+}: {
+  onEarnXP: (xp: number) => void;
+  language?: AppLanguage;
+}) {
+  const isEn = normalizeLang(language) === 'en';
   const [activeTab, setActiveTab] = useState<ArenaTab>('exam');
 
   // Tab: Match Constitution Articles
@@ -44,18 +53,29 @@ export function ExerciseArenaView({ onEarnXP }: { onEarnXP: (xp: number) => void
           <Gamepad2 className="h-7 w-7 shrink-0 text-sky-300" />
           <div>
             <h1 className="text-xl font-extrabold sm:text-2xl">
-              Επανάληψη & Προσομοιωτής Διαγωνίσματος
+              {isEn ? 'Practice & Exam Arena' : 'Επανάληψη & Προσομοιωτής Διαγωνίσματος'}
             </h1>
             <p className="text-xs text-sky-100">
-              Συνολική επανάληψη σε όλη την ύλη: διαγώνισμα τετραμήνου (/20), 10 άρθρα Συντάγματος, κρεμάλα όρων & μονομαχία τάξης!
+              {isEn
+                ? 'Comprehensive exam practice, 10 Constitutional articles matching, concept word guess & 2-player duel.'
+                : 'Συνολική επανάληψη σε όλη την ύλη: διαγώνισμα τετραμήνου (/20), 10 άρθρα Συντάγματος, κρεμάλα όρων & μονομαχία τάξης!'}
             </p>
           </div>
         </div>
       </div>
 
+      {isEn && (
+        <div className="rounded-2xl border border-indigo-200 bg-indigo-50/80 px-4 py-3 text-xs text-indigo-950 dark:border-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-200">
+          <div className="font-extrabold">Greek National Curriculum Question Bank (el-GR)</div>
+          <p className="mt-0.5 leading-relaxed">
+            The exam items, constitutional matching cards, and word-guess prompts below follow the official Greek Grade 9 Civics curriculum (el-GR). Switch to Crisis Simulator or Classroom Projector for 100% English scenarios and quiz races.
+          </p>
+        </div>
+      )}
+
       {/* 4 Unique Tabs */}
       <div className="flex flex-wrap gap-2">
-        {TABS.map(({ id, label, icon: Icon }) => (
+        {TABS.map(({ id, labelEl, labelEn, icon: Icon }) => (
           <button
             key={id}
             type="button"
@@ -67,7 +87,7 @@ export function ExerciseArenaView({ onEarnXP }: { onEarnXP: (xp: number) => void
             }`}
           >
             <Icon className="h-3.5 w-3.5" />
-            <span>{label}</span>
+            <span>{isEn ? labelEn : labelEl}</span>
           </button>
         ))}
       </div>

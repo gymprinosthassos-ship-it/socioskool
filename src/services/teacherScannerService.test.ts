@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { StudentProgress } from '../types';
 import {
   aggregateClassPasses,
+  encodeStudentPassCompactQR,
   encodeStudentPassV2,
   exportClassSummaryCSV,
   exportPilotReportHTML,
@@ -260,5 +261,86 @@ describe('teacherScannerService', () => {
       'MOD-08',
     ]);
     expect(demoEnSummary.pilotMetrics.avgDelta).toBeGreaterThan(0);
+  });
+
+  it('encodes max-load progress into compact QR v3 (<750 bytes) and round-trips losslessly', () => {
+    const fullModules = Array.from({ length: 12 }, (_, i) => `MOD-${String(i + 1).padStart(2, '0')}`);
+    const fullScores = Object.fromEntries(fullModules.map((id, i) => [id, 75 + (i % 25)]));
+    const fullScenarios = [
+      'cameras-ai-school',
+      'youth-budget-50k',
+      'viral-deepfake-elections',
+      'cyberbullying-group-chat',
+      'intercultural-festival-clash',
+      'school-constitution-crisis',
+      'three-powers-checks-crisis',
+      'erasmus-eu-citizenship',
+      'un-humanitarian-mediation',
+      'climate-heatwave-school',
+    ];
+    const progress = createSampleProgress({
+      completedModules: fullModules,
+      quizScores: fullScores,
+      missedQuestionIds: Array.from({ length: 15 }, (_, i) => `q-0${(i % 9) + 1}-${i}`),
+      completedScenarios: fullScenarios,
+      teacherQuestions: [
+        {
+          id: 'tq-1',
+          moduleId: 'MOD-04',
+          moduleTitle: 'Η Πολιτεία και τα Πολιτεύματα',
+          questionText: 'Ποια η διαφορά Προεδρευόμενης από Προεδρικής Δημοκρατίας στην πράξη;',
+          createdAt: '2026-12-16T10:00:00Z',
+          answered: false,
+        },
+        {
+          id: 'tq-2',
+          moduleId: 'MOD-06',
+          moduleTitle: 'Η Διάκριση των Τριών Εξουσιών',
+          questionText: 'Πώς ελέγχονται οι τρεις εξουσίες μεταξύ τους σε μια κρίση;',
+          createdAt: '2026-12-16T10:05:00Z',
+          answered: false,
+        },
+        {
+          id: 'tq-3',
+          moduleId: 'MOD-12',
+          moduleTitle: 'Παγκοσμιοποίηση & Βιώσιμη Ανάπτυξη',
+          questionText: 'Τι σημαίνει Ατζέντα 2030 και δίκαιη πράσινη μετάβαση για τα σχολεία;',
+          createdAt: '2026-12-16T10:10:00Z',
+          answered: false,
+        },
+      ],
+      pilotRuns: [
+        {
+          scenarioId: 'climate-heatwave-school',
+          lang: 'el',
+          studyStyle: 'calm',
+          archetypeId: 'rule-of-law-defender',
+          preScores: [3, 3, 4],
+          postScores: [5, 5, 5],
+          preAvg: 3.33,
+          postAvg: 5,
+          delta: 1.67,
+          completedAt: '2026-12-16T10:15:00Z',
+        },
+      ],
+    });
+
+    const compact = encodeStudentPassCompactQR(progress, 'Μαθητής #12', 'calm');
+    const v2 = encodeStudentPassV2(progress, 'Μαθητής #12', 'calm');
+    const compactBytes = new TextEncoder().encode(compact).length;
+    const v2Bytes = new TextEncoder().encode(v2).length;
+
+    expect(compactBytes).toBeLessThan(750);
+    expect(compactBytes).toBeLessThan(v2Bytes * 0.55);
+
+    const decoded = parseStudentPassPayload(compact);
+    expect(decoded).not.toBeNull();
+    expect(decoded?.alias).toBe('Μαθητής #12');
+    expect(decoded?.completedModules).toEqual(fullModules);
+    expect(decoded?.completedScenarios).toEqual(fullScenarios);
+    expect(decoded?.quizScores['MOD-12']).toBe(fullScores['MOD-12']);
+    expect(decoded?.studyStyle).toBe('calm');
+    expect(decoded?.pilotSummary?.lastArchetype).toBe('rule-of-law-defender');
+    expect(decoded?.teacherQuestions).toHaveLength(3);
   });
 });

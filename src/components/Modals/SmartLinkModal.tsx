@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import { Check, Copy, Globe, Link2, Lock, Printer, Sparkles, X } from 'lucide-react';
 import type { AppLanguage, StudyStyle } from '../../types';
 import { CIVIC_MODULES } from '../../data/modules';
-import { getCrisisScenarios } from '../../data/crisisScenarios';
+import { useLocalizedCrisisScenarios } from '../../data/crisisScenariosLoader';
+import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { getStudyStyleMeta, getUIStrings, normalizeLang } from '../../services/i18n';
 import {
   STUDY_STYLE_ORDER,
@@ -30,7 +31,7 @@ export function SmartLinkModal({
   const lang = normalizeLang(language);
   const t = getUIStrings(lang).smartLink;
   const styleMeta = useMemo(() => getStudyStyleMeta(lang), [lang]);
-  const scenarioOptions = useMemo(() => getCrisisScenarios(lang), [lang]);
+  const { scenarios: scenarioOptions } = useLocalizedCrisisScenarios(lang);
 
   const [targetType, setTargetType] = useState<TargetType>(
     initialScenarioId ? 'scenario' : 'module'
@@ -47,6 +48,8 @@ export function SmartLinkModal({
   const [teacherNote, setTeacherNote] = useState('');
   const [qrDataUrl, setQrDataUrl] = useState('');
   const [copied, setCopied] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(dialogRef, isOpen, onClose);
 
   useEffect(() => {
     setTargetLang(lang);
@@ -145,7 +148,9 @@ export function SmartLinkModal({
       onClick={onClose}
     >
       <div
-        className="print-only-area max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl"
+        ref={dialogRef}
+        tabIndex={-1}
+        className="print-only-area max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="no-print flex items-center justify-between gap-2">

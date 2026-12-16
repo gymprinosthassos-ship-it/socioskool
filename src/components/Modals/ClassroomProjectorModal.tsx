@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   Clock,
@@ -18,6 +18,7 @@ import {
   Zap,
 } from 'lucide-react';
 import type { AppLanguage, QuizQuestion, StudyStyle } from '../../types';
+import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { PROJECTOR_QUIZ_EN, getProjectorDilemmas } from '../../data/classroomProjectorData';
 import { normalizeLang } from '../../services/i18n';
 import { CIVIC_MODULES } from '../../data/modules';
@@ -178,6 +179,8 @@ export function ClassroomProjectorModal({
   const isEn = lang === 'en';
   const isCalm = studyStyle === 'calm';
   const dilemmas = useMemo(() => getProjectorDilemmas(lang), [lang]);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(dialogRef, isOpen, onClose);
 
   const [activeTab, setActiveTab] = useState<ProjectorTab>('dilemma');
 
@@ -225,18 +228,6 @@ export function ClassroomProjectorModal({
   useEffect(() => {
     setRaceTimerEnabled(!isCalm);
   }, [isCalm]);
-
-  // Escape key handler
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, onClose]);
 
   const adjustVote = useCallback(
     (optionIndex: 0 | 1 | 2, delta: 1 | -1) => {
@@ -475,7 +466,9 @@ export function ClassroomProjectorModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-slate-950 text-white"
+      ref={dialogRef}
+      tabIndex={-1}
+      className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-slate-950 text-white outline-none"
       role="dialog"
       aria-modal="true"
       aria-labelledby="classroom-projector-title"

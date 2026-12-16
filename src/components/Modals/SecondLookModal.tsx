@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 import {
   ArrowRight,
@@ -12,6 +12,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import type { QuizQuestion, SecondLookItem, StudyStyle } from '../../types';
+import { useFocusTrap } from '../../hooks/useFocusTrap';
 import {
   getDueSecondLookItems,
   recordReviewOutcome,
@@ -49,9 +50,14 @@ export function SecondLookModal({
   const [correctCount, setCorrectCount] = useState(0);
   const [masteredCount, setMasteredCount] = useState(0);
   const [finished, setFinished] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   const { speaking, speak, stop } = useSpeech();
   const isCalm = studyStyle === 'calm';
+  useFocusTrap(dialogRef, isOpen, () => {
+    stop();
+    onClose();
+  });
 
   useEffect(() => {
     if (!isOpen) {
@@ -173,7 +179,9 @@ export function SecondLookModal({
       onClick={handleClose}
     >
       <div
-        className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl"
+        ref={dialogRef}
+        tabIndex={-1}
+        className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-2">

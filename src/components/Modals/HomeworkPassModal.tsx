@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import { Check, Copy, QrCode, ShieldCheck, X } from 'lucide-react';
 import type { AppLanguage, StudentProgress, StudyStyle } from '../../types';
 import { CIVIC_MODULES } from '../../data/modules';
+import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { getUIStrings, normalizeLang } from '../../services/i18n';
-import { encodeStudentPassV2 } from '../../services/teacherScannerService';
+import { encodeStudentPassCompactQR, encodeStudentPassV2 } from '../../services/teacherScannerService';
 
 interface HomeworkPassModalProps {
   isOpen: boolean;
@@ -30,6 +31,8 @@ export function HomeworkPassModal({
   const [anonymousMode, setAnonymousMode] = useState<boolean>(true);
   const [anonymousAlias, setAnonymousAlias] = useState<string>(t.defaultAlias);
   const [copied, setCopied] = useState<boolean>(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(dialogRef, isOpen, onClose);
 
   useEffect(() => {
     setAnonymousAlias((prev) => {
@@ -50,20 +53,20 @@ export function HomeworkPassModal({
     anonymousMode ? anonymousAlias : undefined,
     studyStyle
   );
+  const compactQrPayload = encodeStudentPassCompactQR(
+    progress,
+    anonymousMode ? anonymousAlias : undefined,
+    studyStyle
+  );
 
   useEffect(() => {
     if (!isOpen) return;
-    void QRCode.toDataURL(passPayload, { width: 220, margin: 2 }).then(setQrDataUrl);
-  }, [isOpen, passPayload]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+    void QRCode.toDataURL(compactQrPayload, {
+      width: 300,
+      margin: 2,
+      errorCorrectionLevel: 'M',
+    }).then(setQrDataUrl);
+  }, [isOpen, compactQrPayload]);
 
   if (!isOpen) return null;
 
@@ -86,7 +89,9 @@ export function HomeworkPassModal({
       onClick={onClose}
     >
       <div
-        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl"
+        ref={dialogRef}
+        tabIndex={-1}
+        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
@@ -159,11 +164,17 @@ export function HomeworkPassModal({
               <img
                 src={qrDataUrl}
                 alt={t.qrAlt}
-                className="h-44 w-44 rounded-xl bg-white p-2 shadow-sm"
+                className="h-56 w-56 sm:h-60 sm:w-60 rounded-xl bg-white p-2 shadow-sm"
               />
             )}
             <div className="mt-3 text-xs font-extrabold text-[#0f2b5c] dark:text-sky-200">
               {t.summaryLine(progress.xp, progress.completedModules.length, CIVIC_MODULES.length)}
+            </div>
+            <div className="mt-0.5 text-[11px] font-bold text-amber-700 dark:text-amber-300">
+              🏆{' '}
+              {lang === 'en'
+                ? `${progress.completedScenarios?.length ?? 0}/10 Trophies earned`
+                : `${progress.completedScenarios?.length ?? 0}/10 Τρόπαια κατάκτησης`}
             </div>
             <div className="text-[11px] text-slate-600">
               {t.latestModuleLine(latestMod.id, actualScore)}

@@ -1,17 +1,20 @@
 import { useMemo, useState } from 'react';
 import { BookOpen, ExternalLink, Search } from 'lucide-react';
+import type { AppLanguage } from '../types';
 import { OFFICIAL_CIVIC_SOURCES, TEXTBOOK_LINKS, type OfficialSourceLink } from '../data/officialCivicSources';
+import { normalizeLang } from '../services/i18n';
 
-const CATEGORIES: { id: 'all' | OfficialSourceLink['category']; label: string }[] = [
-  { id: 'all', label: 'Όλες οι Πηγές' },
-  { id: 'constitution', label: 'Σύνταγμα' },
-  { id: 'rights', label: 'Δικαιώματα' },
-  { id: 'eu', label: 'Ευρώπη' },
-  { id: 'un', label: 'ΟΗΕ' },
-  { id: 'education', label: 'Εκπαίδευση' },
+const CATEGORIES: { id: 'all' | OfficialSourceLink['category']; labelEl: string; labelEn: string }[] = [
+  { id: 'all', labelEl: 'Όλες οι Πηγές', labelEn: 'All Sources' },
+  { id: 'constitution', labelEl: 'Σύνταγμα', labelEn: 'Constitution' },
+  { id: 'rights', labelEl: 'Δικαιώματα', labelEn: 'Rights' },
+  { id: 'eu', labelEl: 'Ευρώπη', labelEn: 'Europe' },
+  { id: 'un', labelEl: 'ΟΗΕ', labelEn: 'UN' },
+  { id: 'education', labelEl: 'Εκπαίδευση', labelEn: 'Education' },
 ];
 
-export function TextbookReaderView() {
+export function TextbookReaderView({ language = 'el' }: { language?: AppLanguage }) {
+  const isEn = normalizeLang(language) === 'en';
   const [category, setCategory] = useState<'all' | OfficialSourceLink['category']>('all');
   const [search, setSearch] = useState('');
 
@@ -35,14 +38,25 @@ export function TextbookReaderView() {
           <BookOpen className="h-7 w-7 text-sky-300" />
           <div>
             <h1 className="text-xl font-extrabold sm:text-2xl">
-              Σχολικά Βιβλία & Επίσημες Θεσμικές Πηγές
+              {isEn ? 'School Textbooks & Official Institutional Sources' : 'Σχολικά Βιβλία & Επίσημες Θεσμικές Πηγές'}
             </h1>
             <p className="text-xs text-sky-100">
-              Άμεση πρόσβαση στα επίσημα ψηφιακά βιβλία του ΙΕΠ και στους θεσμούς της Ελλάδας, της Ε.Ε. και του ΟΗΕ.
+              {isEn
+                ? 'Direct access to official Ministry/IEP textbooks and Greek, EU & UN institutions.'
+                : 'Άμεση πρόσβαση στα επίσημα ψηφιακά βιβλία του ΙΕΠ και στους θεσμούς της Ελλάδας, της Ε.Ε. και του ΟΗΕ.'}
             </p>
           </div>
         </div>
       </div>
+
+      {isEn && (
+        <div className="rounded-2xl border border-indigo-200 bg-indigo-50/80 px-4 py-3 text-xs text-indigo-950 dark:border-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-200">
+          <div className="font-extrabold">Official Greek IEP Textbooks &amp; Public Portal Links</div>
+          <p className="mt-0.5 leading-relaxed">
+            The digital textbook links below point to official Greek national education portals (`ebooks.edu.gr`, Hellenic Parliament, EU &amp; UN portals).
+          </p>
+        </div>
+      )}
 
       {/* Textbooks */}
       <div className="grid gap-4 sm:grid-cols-2">
@@ -56,7 +70,7 @@ export function TextbookReaderView() {
           >
             <div>
               <span className="inline-block rounded-full bg-sky-100 px-2.5 py-0.5 text-[11px] font-bold text-sky-800 dark:bg-sky-900/50 dark:text-sky-300">
-                Επίσημο Βιβλίο ΙΕΠ
+                {isEn ? 'Official IEP Textbook' : 'Επίσημο Βιβλίο ΙΕΠ'}
               </span>
               <h2 className="mt-2 text-base font-extrabold text-slate-900">{tb.title}</h2>
               <p className="mt-0.5 text-xs text-slate-600">{tb.subtitle}</p>
@@ -74,7 +88,11 @@ export function TextbookReaderView() {
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Αναζήτηση επίσημης πηγής (π.χ. Σύνταγμα, Συνήγορος, ΕΕ)..."
+            placeholder={
+              isEn
+                ? 'Search official source (e.g. Constitution, EU, UN)...'
+                : 'Αναζήτηση επίσημης πηγής (π.χ. Σύνταγμα, Συνήγορος, ΕΕ)...'
+            }
             className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 shadow-sm focus:border-sky-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
           />
         </div>
@@ -91,7 +109,7 @@ export function TextbookReaderView() {
                   : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
               }`}
             >
-              {c.label}
+              {isEn ? c.labelEn : c.labelEl}
             </button>
           ))}
         </div>

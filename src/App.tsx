@@ -376,7 +376,7 @@ export function App() {
             ) : null;
           })()}
 
-          {currentView === 'exercises' && <ExerciseArenaView onEarnXP={handleEarnXP} />}
+          {currentView === 'exercises' && <ExerciseArenaView onEarnXP={handleEarnXP} language={lang} />}
 
           {currentView === 'crisis-sim' && (
             <CrisisSimulatorView
@@ -391,7 +391,7 @@ export function App() {
             />
           )}
 
-          {currentView === 'textbooks' && <TextbookReaderView />}
+          {currentView === 'textbooks' && <TextbookReaderView language={lang} />}
 
           {currentView === 'learning-path' && (
             <LearningPathView
@@ -439,6 +439,7 @@ export function App() {
           setQuestionModuleId(currentView === 'module-view' ? selectedModuleId : null);
           setQuestionsOpen(true);
         }}
+        language={lang}
       />
 
       <HomeworkPassModal
@@ -471,6 +472,7 @@ export function App() {
         onClose={() => setCertOpen(false)}
         progress={progress}
         onUpdateProfile={handleUpdateProfile}
+        language={lang}
       />
 
       <Suspense fallback={null}>

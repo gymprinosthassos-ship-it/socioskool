@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useRef } from 'react';
 import {
   BookOpenCheck,
   CheckCircle2,
@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import type { AppLanguage } from '../../types';
+import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { normalizeLang } from '../../services/i18n';
 
 interface StandardsInfoModalProps {
@@ -35,15 +36,8 @@ export function StandardsInfoModal({
 }: StandardsInfoModalProps) {
   const lang = normalizeLang(language);
   const isEn = lang === 'en';
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(dialogRef, isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -180,7 +174,9 @@ export function StandardsInfoModal({
       onClick={onClose}
     >
       <div
-        className="print-only-area max-h-[92vh] w-full max-w-4xl overflow-x-hidden overflow-y-auto rounded-3xl border border-slate-200 bg-white p-5 shadow-2xl sm:p-7"
+        ref={dialogRef}
+        tabIndex={-1}
+        className="print-only-area max-h-[92vh] w-full max-w-4xl overflow-x-hidden overflow-y-auto rounded-3xl border border-slate-200 bg-white p-5 shadow-2xl outline-none sm:p-7"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

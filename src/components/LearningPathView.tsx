@@ -2,7 +2,7 @@ import { ArrowRight, Award, BookOpen, CheckCircle2, Compass, FileCheck2, HelpCir
 import type { AppLanguage, StudentProgress } from '../types';
 import { CIVIC_MODULES } from '../data/modules';
 import { CIVIC_AXES } from '../data/civicAxesData';
-import { getCrisisScenarios } from '../data/crisisScenarios';
+import { useLocalizedCrisisScenarios } from '../data/crisisScenariosLoader';
 import { CIVIC_BADGES, calculateLevel, getUnlockedBadges } from '../services/gamificationService';
 import { getUIStrings, normalizeLang } from '../services/i18n';
 
@@ -47,7 +47,7 @@ export function LearningPathView({
   const unlockedBadges = getUnlockedBadges(progress);
   const unlockedIds = new Set(unlockedBadges.map((b) => b.id));
   const completedScenariosSet = new Set(progress.completedScenarios ?? []);
-  const crisisScenarios = getCrisisScenarios(lang);
+  const { scenarios: crisisScenarios } = useLocalizedCrisisScenarios(lang);
   const unlockedScenarioCount = crisisScenarios.filter((s) => completedScenariosSet.has(s.id)).length;
   const completedCount = progress.completedModules.length;
   const percent = Math.round((completedCount / CIVIC_MODULES.length) * 100);

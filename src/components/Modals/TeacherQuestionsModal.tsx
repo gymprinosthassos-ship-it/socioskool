@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, HelpCircle, Plus, Printer, Trash2, X } from 'lucide-react';
 import type { StudentProgress } from '../../types';
 import { CIVIC_MODULES } from '../../data/modules';
+import { useFocusTrap } from '../../hooks/useFocusTrap';
 
 interface TeacherQuestionsModalProps {
   isOpen: boolean;
@@ -24,21 +25,15 @@ export function TeacherQuestionsModal({
 }: TeacherQuestionsModalProps) {
   const [selectedModId, setSelectedModId] = useState(initialModuleId || CIVIC_MODULES[0].id);
   const [text, setText] = useState('');
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  useFocusTrap(dialogRef, isOpen, onClose);
 
   useEffect(() => {
     if (initialModuleId) {
       setSelectedModId(initialModuleId);
     }
   }, [initialModuleId]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -59,7 +54,9 @@ export function TeacherQuestionsModal({
       onClick={onClose}
     >
       <div
-        className="print-only-area max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl"
+        ref={dialogRef}
+        tabIndex={-1}
+        className="print-only-area max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">

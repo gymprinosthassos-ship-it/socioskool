@@ -14,7 +14,7 @@ const VOICE_PROFILES = {
 };
 
 const RATE_WINDOW_MS = 60_000;
-const RATE_MAX_REQUESTS = 30;
+const RATE_MAX_REQUESTS = 120;
 const ipHits = new Map();
 
 function isAllowedOrigin(origin) {

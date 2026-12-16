@@ -18,11 +18,14 @@ import {
   Sparkles,
   Trash2,
   TrendingUp,
+  Trophy,
   Users,
   X,
 } from 'lucide-react';
 import type { Html5Qrcode } from 'html5-qrcode';
 import type { AppLanguage, StudyStyle } from '../../types';
+import { useLocalizedCrisisScenarios } from '../../data/crisisScenariosLoader';
+import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { getStudyStyleMeta, normalizeLang } from '../../services/i18n';
 import { STUDY_STYLE_ORDER } from '../../services/smartLinkService';
 import {
@@ -92,6 +95,8 @@ export function TeacherScannerModal({
   const [isScanning, setIsScanning] = useState(false);
   const [isStartingCamera, setIsStartingCamera] = useState(false);
   const [checkedQuestions, setCheckedQuestions] = useState<Record<string, boolean>>({});
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const { scenarios } = useLocalizedCrisisScenarios(lang);
 
   const scannerRef = useRef<Html5Qrcode | null>(null);
   const passesRef = useRef<StudentPassV2[]>(passes);
@@ -342,6 +347,8 @@ export function TeacherScannerModal({
     onClose();
   };
 
+  useFocusTrap(dialogRef, isOpen, handleClose);
+
   if (!isOpen) return null;
 
   return (
@@ -353,7 +360,9 @@ export function TeacherScannerModal({
       onClick={handleClose}
     >
       <div
-        className="print-only-area max-h-[92vh] w-full max-w-4xl overflow-x-hidden overflow-y-auto rounded-3xl border border-slate-200 bg-white p-4 shadow-2xl sm:p-7"
+        ref={dialogRef}
+        tabIndex={-1}
+        className="print-only-area max-h-[92vh] w-full max-w-4xl overflow-x-hidden overflow-y-auto rounded-3xl border border-slate-200 bg-white p-4 shadow-2xl outline-none sm:p-7"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -713,6 +722,61 @@ export function TeacherScannerModal({
                   <FileText className="h-3.5 w-3.5" />
                   <span>{isEn ? 'Impact Brief (Print/HTML)' : 'Σύνοψη Αντίκτυπου (Print/HTML)'}</span>
                 </button>
+              </div>
+            </section>
+
+            {/* Class Scenario Trophies Breakdown (10 Scenarios / 4 Axes) */}
+            <section className="rounded-2xl border border-amber-200/80 bg-amber-50/40 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="flex items-center gap-2 text-sm font-extrabold text-slate-900">
+                  <Trophy className="h-4 w-4 shrink-0 text-amber-600" />
+                  <span>
+                    {isEn
+                      ? 'Class Trophies Breakdown (10 Scenarios • 4 Axes)'
+                      : 'Κατανομή Τροπαίων Τάξης (10 Σενάρια • 4 Άξονες)'}
+                  </span>
+                </h3>
+                <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-black text-amber-900">
+                  {totalScenarioCompletions} {isEn ? 'earned' : 'κατακτήσεις'}
+                </span>
+              </div>
+              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                {scenarios.map((sc) => {
+                  const earnedCount = summary.scenarioCompletions[sc.id] ?? 0;
+                  const pct =
+                    summary.studentCount > 0
+                      ? Math.round((earnedCount / summary.studentCount) * 100)
+                      : 0;
+                  return (
+                    <div
+                      key={sc.id}
+                      className="flex items-center gap-2.5 rounded-xl border border-amber-200/70 bg-white p-2.5"
+                    >
+                      <span
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br ${sc.trophy.color} text-sm text-white`}
+                      >
+                        {sc.trophy.icon}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2 text-[11px] font-extrabold text-slate-900">
+                          <span className="truncate">{sc.trophy.title}</span>
+                          <span className="shrink-0 text-sky-700">
+                            {earnedCount}/{summary.studentCount} ({pct}%)
+                          </span>
+                        </div>
+                        <div className="truncate text-[10px] font-semibold text-slate-500">
+                          {sc.axisLabel}
+                        </div>
+                        <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                          <div
+                            className="h-full rounded-full bg-amber-500 transition-all"
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </section>
 
