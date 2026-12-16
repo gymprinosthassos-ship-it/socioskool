@@ -55,7 +55,7 @@ export function InfiniteExerciseGenerator({
         return { ...q, options: shuffled.options, correctIndex: shuffled.correctIndex };
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scope, questionCount, seed, missedQuestionIds]);
+  }, [scope, questionCount, seed]);
 
   const recordWrongAnswers = () => {
     if (!onRecordWrong) return;

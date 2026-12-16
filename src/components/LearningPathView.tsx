@@ -185,10 +185,10 @@ export function LearningPathView({
 
       {/* Unified Smart Next Step & Readiness Bridge */}
       <div className="rounded-3xl border border-indigo-200 bg-gradient-to-br from-indigo-50/90 via-white to-sky-50/70 p-5 shadow-sm dark:border-indigo-900 dark:from-indigo-950/40 dark:via-slate-900 dark:to-slate-900">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="min-w-0 flex-1">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-100 px-2.5 py-0.5 text-[11px] font-extrabold text-indigo-800 dark:bg-indigo-900/60 dark:text-indigo-200">
-              <Sparkles className="h-3 w-3" />
+        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="min-w-0 w-full sm:flex-1">
+            <div className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-indigo-100 px-3 py-1 text-[11px] font-extrabold text-indigo-800 dark:bg-indigo-900/60 dark:text-indigo-200">
+              <Sparkles className="h-3 w-3 shrink-0" />
               <span>{smartAction.badge}</span>
             </div>
             <h2 className="mt-2 text-base font-extrabold text-slate-900 dark:text-white">
